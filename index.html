@@ -178,7 +178,7 @@ if(FESTA){document.documentElement.classList.add("feste",FESTA)}
 <div id="msg" role="status"></div>
 <div class="key"><span style="--c:var(--ok)">Si scia</span><span style="--c:var(--warn)">Si può</span><span style="--c:var(--or)">Sconsigliato</span><span style="--c:var(--bad)">Non si scia</span></div>
 <ol id="list"></ol>
-<div id="more" hidden><button class="btn" type="button" id="m15"></button><button class="chip" type="button" id="mall"></button></div>
+<div id="more" hidden><button class="btn" type="button" id="m15">Mostra di più</button></div>
 <details><summary>Traffico, incidenti e strade</summary>
 <p>I tempi in auto nella lista sono senza traffico. Per code, incidenti e chiusure di adesso apri una località e tocca l'icona della mappa: il navigatore li mostra già, gratis.</p>
 <p>Il cartellino rosso segnala strade chiuse, quando risultano dagli avvisi raccolti, oppure quando sono previsti almeno 5 cm di neve in giornata. La riga "Strada" di ogni località è una stima fatta dal meteo per il giorno scelto: neve prevista e gelo vicino agli impianti. Non dice se la strada è già stata pulita. Controlla anche <a href="https://www.cciss.it/" target="_blank" rel="noopener">CCISS Viaggiare Informati</a>.</p>
@@ -756,7 +756,7 @@ const key=sort=="dist"&&!from?"wx":sort,v=S[key].v,c=(a,b)=>a==null?(b==null?0:1
 const every=fv||$("all").checked||wh=="ex",tot=L.length;if(!every)L=L.filter(isOpen);const tp=key=="top"&&!fv;let gr=0;if(tp){const G=new Map(L.map(r=>[r,grade(r)]));gr=Math.min(9,...G.values());L=gr>2?[]:L.filter(r=>G.get(r)==gr)}const hid=tp?0:tot-L.length;
 L.sort((a,b)=>c(v(a),v(b))||c(secs(a),secs(b))||a.n.localeCompare(b.n));
 const lk=[sort,view,day,q,mx,wh,$("all").checked,from&&from.n].join("|");if(lk!=limKey){limKey=lk;lim=STEP}
-const rest=L.length-lim;$("more").hidden=rest<=0;$("m15").textContent="Mostra altre "+Math.min(STEP,rest)+" ↓";$("mall").textContent="Mostra tutte ("+L.length+")";$("mall").hidden=rest<=STEP;
+$("more").hidden=L.length<=lim;
 $("list").innerHTML=L.slice(0,lim).map(r=>{
 const j=judge(r,day),b=S[key].big(r),w=W(D(r,"weather_code")),f=[];
 if(key!="dist"&&key!="top"&&secs(r)!=null)f.push("🚗 "+hm(secs(r)));
@@ -882,7 +882,6 @@ $("max").value=store.get("max")||310;showMax();
 $("max").oninput=()=>{showMax();store.set("max",+$("max").value);render()};
 $("find").oninput=render;
 $("m15").onclick=()=>{const n=lim;lim+=STEP;render();const e=document.querySelectorAll("#list .top")[n];if(e)e.focus({preventScroll:true})};
-$("mall").onclick=()=>{lim=1e9;render()};
 $("all").checked=!!store.get("all");$("all").onchange=()=>{store.set("all",$("all").checked);render();weather()};
 $("where").value=store.get("where")||"";$("where").onchange=()=>{store.set("where",$("where").value);render();weather()};
 chips();weather();routes();
