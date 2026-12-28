@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ski Club Fratte Centro</title>
+<link rel="icon" type="image/png" href="favicon.png?8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?8">
+<link rel="manifest" href="manifest.webmanifest?8">
+<meta name="apple-mobile-web-app-title" content="Ski Fratte">
+<meta name="theme-color" content="#e0402a">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(font/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(font/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(font/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(font/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(font/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Mountains of Christmas";font-weight:700;font-display:swap;src:url(font/mountains-of-christmas-latin-700-normal.woff2) format("woff2")}
+:root{--bg:#eaf0f3;--card:#fff;--ink:#12262f;--mut:#526872;--line:#cfdbe1;--acc:#c8420c;--on:#fff;--sel:#12262f;--selink:#fff;--soft:#f3f7f9;--ok:#cdebd3;--okt:#12562a;--bad:#f9d3cd;--badt:#8e1a0e;--warn:#fdf0a8;--warnt:#5c4a00;--or:#fbcb98;--ort:#7a3300;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a20;--card:#15262e;--ink:#eaf2f5;--mut:#9db2bc;--line:#2a404a;--acc:#ff8a55;--on:#1c0d05;--sel:#eaf2f5;--selink:#12262f;--soft:#1b2f38;--ok:#164029;--okt:#a5ebbb;--bad:#571f1a;--badt:#ffc3b8;--warn:#4a4410;--warnt:#ffec85;--or:#6b3a0c;--ort:#ffc58a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 16px 48px}
+h1,.big,.name{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;margin:0}
+h1{font-size:clamp(28px,9vw,40px);line-height:1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.from{display:flex;gap:8px;margin-top:16px}
+input,select{height:48px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px;min-width:0}
+input{width:100%}
+.btn{height:48px;border:0;border-radius:8px;background:var(--acc);color:var(--on);font-weight:600;padding:0 16px;white-space:nowrap}
+#sugg{background:var(--card);border-radius:8px;margin-top:6px;overflow:hidden}
+#sugg button span{color:var(--mut)}
+#sugg button[aria-selected=true]{background:var(--soft)}
+#sugg button{display:block;min-height:48px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px}
+.lab{font-weight:600;margin:20px 0 6px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}
+.row::-webkit-scrollbar{display:none}
+.wrap{flex-wrap:wrap}
+.chip{flex:none;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 14px}
+.chip[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.tabs .chip{min-height:48px}
+li{position:relative}
+[hidden]{display:none!important}
+.two:has(#where[hidden]){grid-template-columns:1fr;margin-top:16px}
+.name{display:inline-block;padding-right:40px}
+.fav{position:absolute;top:4px;right:4px;width:48px;height:48px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
+.fav[aria-pressed=true]{color:#d0214a}
+.fav[aria-pressed=true] svg{fill:currentColor}
+@media(prefers-color-scheme:dark){.fav[aria-pressed=true]{color:#ff6b8b}}
+.chk{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;cursor:pointer}
+.chk input{width:24px;height:24px;flex:none;accent-color:var(--acc);margin:0;padding:0}
+.rng{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0}
+.rng output{font:700 22px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+input[type=range]{height:44px;padding:0;border:0;background:none;accent-color:var(--acc);display:block;cursor:pointer;touch-action:pan-y}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin:-6px 0 16px}
+#msg{margin:16px 0 10px;color:var(--mut);min-height:23px}
+#msg.err{color:var(--acc)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{background:var(--card);border-radius:10px;overflow:hidden}
+.top{display:grid;grid-template-columns:92px 1fr;gap:14px;width:100%;border:0;background:none;text-align:left;padding:14px;align-items:center}
+.big{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.big small{display:block;font:500 13px/1.25 Barlow,sans-serif;color:var(--mut);margin-top:4px}
+.name{font-size:23px;line-height:1.1}
+.reg{color:var(--mut);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font-size:15px}
+.det{padding:0 14px 14px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px;background:var(--soft);border-radius:8px;padding:10px 4px}
+.days b{display:block;font-weight:600}.days i{font-style:normal;font-size:20px;display:block}
+.det p{margin:10px 0;font-size:15px}
+.tk{background:var(--card);border-radius:8px;padding:10px 12px;margin-top:10px}
+.tk h3{font-size:15px;font-weight:600;margin:0 0 2px}
+.tk ul{list-style:none;margin:0;padding:0}
+.tk li{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-radius:0;background:none;border-top:1px solid var(--line);font-size:15px}
+.tk li:first-child{border-top:0}
+.tk li b{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.tk p{margin:6px 0 0;font-size:14px}
+.links{display:flex;gap:12px;margin-top:14px}
+.links a{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.links a.main{background:var(--acc);color:var(--on);box-shadow:none}
+.l0{background:var(--ok)}.l3{background:var(--bad)}.l2{background:var(--or)}.l1{background:var(--warn)}
+.l0,.l1,.l2,.l3{--mut:var(--ink)}
+.tag{display:table;margin-top:8px;padding:3px 10px;border-radius:6px;background:#b3261e;color:#fff;font-weight:600;font-size:15px}
+.why{display:block;font-weight:600;margin-top:6px}.l0 .why{color:var(--okt)}.l3 .why{color:var(--badt)}.l2 .why{color:var(--ort)}.l1 .why{color:var(--warnt)}
+.days{background:var(--card)}.days div{border-radius:6px;padding:4px 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 12px}
+.key [hidden]{display:none}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--c);border:1px solid var(--mut)}
+#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:hidden}
+#tour::backdrop{background:none}
+#hole{position:absolute;border-radius:12px;box-shadow:0 0 0 3px var(--acc),0 0 0 200vmax rgba(6,16,21,.72);pointer-events:none}
+#tip{position:absolute;left:16px;right:16px;max-width:420px;margin:auto;background:var(--card);border-radius:12px;padding:16px}
+#tip h2{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 6px}
+#tip p{margin:0 0 14px}
+#tip div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#tip small{color:var(--mut);font-size:14px}
+#skip{height:48px;border:0;background:none;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#help{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);font-weight:600;font-size:18px}
+/* tema delle feste: si spegne da solo dal 7 gennaio 2027 */
+.xmas{display:none}
+.feste{--acc:#c0202f;--on:#fff;--sel:#c0202f;--selink:#fff}
+.feste body{background:#114436 linear-gradient(#0b3047,#114436 520px) no-repeat;color:#fdf8ec}
+.feste main{position:relative}
+.feste input,.feste select,.feste .chip,.feste li,.feste #sugg,.feste #tour{color:var(--ink)}
+.feste .btn,.feste .chip[aria-pressed=true]{color:#fff}
+.feste .ends,.feste #msg,.feste #msg.err,.feste details,.feste summary,.feste details a,.feste .note,.feste .note a{color:#f3ead2}
+.feste #msg.err{font-weight:600}
+.feste details{border-color:#3d7060}
+.feste :focus-visible{outline-color:#ffd24a}
+.feste input[type=range],.feste .chk input{accent-color:#ffd24a}
+.feste .xmas{display:block}
+.feste header{position:relative;margin:-20px -16px 0;padding:46px 16px 104px;overflow:hidden}
+.feste header>*{position:relative}
+.feste p.xmas{margin:4px 0 0;color:#ffd77a;font:700 30px/1.1 "Mountains of Christmas","Barlow Condensed",cursive}
+.feste #help{background:none;border-color:#8fb5a8;color:inherit}
+.feste header .hill{position:absolute;left:0;bottom:0;width:100%;height:92px}
+.lights,.lights::before,.lights::after{position:absolute;left:0;top:0;width:100%;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='36'%3E%3Cpath d='M0 6Q20 22 40 6' fill='none' stroke='%230a241d' stroke-width='2'/%3E%3C/svg%3E") repeat-x}
+.feste header .lights{position:absolute}
+.lights::before,.lights::after{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='36'%3E%3Cg transform='translate(20 17)'%3E%3Ccircle r='11' cy='6' fill='%23ff5a4f' opacity='.28'/%3E%3Crect x='-2.500' y='-3' width='5' height='4' fill='%23cdb46a'/%3E%3Cellipse cy='6' rx='4.500' ry='6.500' fill='%23ff5a4f'/%3E%3C/g%3E%3Cg transform='translate(100 17)'%3E%3Ccircle r='11' cy='6' fill='%235fd68a' opacity='.28'/%3E%3Crect x='-2.500' y='-3' width='5' height='4' fill='%23cdb46a'/%3E%3Cellipse cy='6' rx='4.500' ry='6.500' fill='%235fd68a'/%3E%3C/g%3E%3C/svg%3E") repeat-x;animation:blink 2.4s ease-in-out infinite}
+.lights::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='36'%3E%3Cg transform='translate(60 17)'%3E%3Ccircle r='11' cy='6' fill='%23ffd24a' opacity='.28'/%3E%3Crect x='-2.500' y='-3' width='5' height='4' fill='%23cdb46a'/%3E%3Cellipse cy='6' rx='4.500' ry='6.500' fill='%23ffd24a'/%3E%3C/g%3E%3Cg transform='translate(140 17)'%3E%3Ccircle r='11' cy='6' fill='%236cb8ff' opacity='.28'/%3E%3Crect x='-2.500' y='-3' width='5' height='4' fill='%23cdb46a'/%3E%3Cellipse cy='6' rx='4.500' ry='6.500' fill='%236cb8ff'/%3E%3C/g%3E%3C/svg%3E");animation-delay:-1.200s}
+@keyframes blink{50%{opacity:.35}}
+.feste header .santa{position:absolute;left:0;bottom:30px;width:74px;height:74px;animation:ski 13s linear infinite}
+@keyframes ski{0%{transform:translate(-90px,-22px) rotate(9deg)}38%{transform:translate(calc(var(--w)*.42),-6px) rotate(7deg)}50%{transform:translate(calc(var(--w)*.56),-3px) rotate(-4deg)}56%{transform:translate(calc(var(--w)*.63),-22px) rotate(-14deg)}63%{transform:translate(calc(var(--w)*.72),-2px) rotate(8deg)}80%,100%{transform:translate(calc(var(--w) + 30px),4px) rotate(5deg)}}
+.feste:not(.natale) .santa,.feste:not(.befana) .befana-v{display:none}
+.feste header .befana-v{position:absolute;left:0;bottom:44px;width:104px;height:76px;animation:fly 12s linear infinite}
+@keyframes fly{0%{transform:translate(-120px,6px) rotate(-6deg)}20%{transform:translate(calc(var(--w)*.16),-12px) rotate(3deg)}40%{transform:translate(calc(var(--w)*.4),4px) rotate(-5deg)}60%{transform:translate(calc(var(--w)*.64),-14px) rotate(3deg)}85%,100%{transform:translate(calc(var(--w) + 20px),-30px) rotate(-10deg)}}
+#snow .boom{position:absolute;translate:-50% -50%;fill:none;stroke-linecap:round;opacity:0;animation:boom 4.500s ease-out infinite}
+@keyframes boom{0%{transform:scale(.04);opacity:0}4%{opacity:1}30%{transform:scale(1);opacity:1}55%,100%{transform:scale(1.120) translateY(6px);opacity:0}}
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,calc(100vh + 24px))}}
+.feste #list>li::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='14'%3E%3Cpath fill='%23fff' d='M0 0H180V6Q165 10 150 6Q135 13.0 120 6Q105 9.0 90 6Q75 12 60 6Q45 11.0 30 6Q15 14 0 6Z'/%3E%3C/svg%3E") repeat-x;pointer-events:none}
+.feste #list>li .top{padding-top:22px}
+.feste #list>li .fav{top:12px}
+@media(min-width:712px){.feste header .hill,.feste header .lights{-webkit-mask:linear-gradient(90deg,transparent,#000 48px calc(100% - 48px),transparent);mask:linear-gradient(90deg,transparent,#000 48px calc(100% - 48px),transparent)}}
+@media(prefers-color-scheme:dark){.feste body{background:#0a2a21 linear-gradient(#071d2c,#0a2a21 520px) no-repeat}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.lights::before,.lights::after{animation:none}.feste header .santa{animation:none;transform:translate(calc(var(--w)*.6),-6px)}.feste header .befana-v{animation:none;transform:translate(calc(var(--w)*.6),-10px)}}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:15px}
+summary{cursor:pointer;color:var(--ink);font-weight:600;padding:8px 0}
+details a,.note a,.det p a{color:var(--ink)}
+.note{margin-top:24px;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<script>
+// feste: Babbo Natale fino al 30 dicembre, fuochi dal 31 al 2 gennaio, Befana dal 4 al 6, dal 7 aspetto normale.
+// Per vederle prima: ?prova=natale, ?prova=capodanno, ?prova=befana, ?prova=normale
+const FESTA=(()=>{const p=new URLSearchParams(location.search).get("prova");if(p)return p=="normale"?"":p;const n=new Date(),d=(m,g)=>new Date(m==12?2026:2027,m-1,g);
+return n>=d(1,7)?"":n>=d(1,4)?"befana":n>=d(1,3)?"neve":n>=d(12,31)?"capodanno":"natale"})();
+if(FESTA){document.documentElement.classList.add("feste",FESTA)}
+</script>
+<main>
+<header><span class="xmas lights" aria-hidden="true"></span><svg class="xmas hill" viewBox="0 0 680 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#1d5a4a" d="M0 44Q90 14 190 38T400 34T680 40V74H0Z"/><path fill="#0a3327" d="M30 35l10 17h-21Z"/><path fill="#fff" d="M30 35l4 7h-8Z"/><path fill="#0a3327" d="M30 25l8 17h-17Z"/><path fill="#fff" d="M30 25l3 7h-7Z"/><path fill="#0a3327" d="M30 16l6 17h-12Z"/><path fill="#fff" d="M30 16l2 7h-5Z"/><path fill="#0a3327" d="M120 31l14 22h-27Z"/><path fill="#fff" d="M120 31l5 9h-11Z"/><path fill="#0a3327" d="M120 17l11 22h-22Z"/><path fill="#fff" d="M120 17l4 9h-9Z"/><path fill="#0a3327" d="M120 6l8 22h-16Z"/><path fill="#fff" d="M120 6l3 9h-6Z"/><path fill="#0a3327" d="M150 42l9 14h-18Z"/><path fill="#fff" d="M150 42l4 6h-7Z"/><path fill="#0a3327" d="M150 33l7 14h-14Z"/><path fill="#fff" d="M150 33l3 6h-6Z"/><path fill="#0a3327" d="M150 26l5 14h-11Z"/><path fill="#fff" d="M150 26l2 6h-4Z"/><path fill="#0a3327" d="M226 39l11 18h-23Z"/><path fill="#fff" d="M226 39l5 7h-9Z"/><path fill="#0a3327" d="M226 28l9 18h-18Z"/><path fill="#fff" d="M226 28l4 7h-7Z"/><path fill="#0a3327" d="M226 18l7 18h-14Z"/><path fill="#fff" d="M226 18l3 7h-5Z"/><path fill="#0a3327" d="M300 46l9 14h-18Z"/><path fill="#fff" d="M300 46l4 6h-7Z"/><path fill="#0a3327" d="M300 37l7 14h-14Z"/><path fill="#fff" d="M300 37l3 6h-6Z"/><path fill="#0a3327" d="M300 30l5 14h-11Z"/><path fill="#fff" d="M300 30l2 6h-4Z"/><path fill="#0a3327" d="M322 37l14 23h-28Z"/><path fill="#fff" d="M322 37l6 9h-11Z"/><path fill="#0a3327" d="M322 23l11 23h-22Z"/><path fill="#fff" d="M322 23l4 9h-9Z"/><path fill="#0a3327" d="M322 11l8 23h-17Z"/><path fill="#fff" d="M322 11l3 9h-7Z"/><path fill="#0a3327" d="M402 45l10 17h-21Z"/><path fill="#fff" d="M402 45l4 7h-8Z"/><path fill="#0a3327" d="M402 35l8 17h-17Z"/><path fill="#fff" d="M402 35l3 7h-7Z"/><path fill="#0a3327" d="M402 26l6 17h-12Z"/><path fill="#fff" d="M402 26l2 7h-5Z"/><path fill="#0a3327" d="M470 39l15 24h-29Z"/><path fill="#fff" d="M470 39l6 10h-12Z"/><path fill="#0a3327" d="M470 24l12 24h-23Z"/><path fill="#fff" d="M470 24l5 10h-9Z"/><path fill="#0a3327" d="M470 12l9 24h-17Z"/><path fill="#fff" d="M470 12l3 10h-7Z"/><path fill="#0a3327" d="M498 50l9 15h-19Z"/><path fill="#fff" d="M498 50l4 6h-7Z"/><path fill="#0a3327" d="M498 41l7 15h-15Z"/><path fill="#fff" d="M498 41l3 6h-6Z"/><path fill="#0a3327" d="M498 33l6 15h-11Z"/><path fill="#fff" d="M498 33l2 6h-4Z"/><path fill="#0a3327" d="M590 44l13 21h-26Z"/><path fill="#fff" d="M590 44l5 8h-10Z"/><path fill="#0a3327" d="M590 31l10 21h-21Z"/><path fill="#fff" d="M590 31l4 8h-8Z"/><path fill="#0a3327" d="M590 20l8 21h-16Z"/><path fill="#fff" d="M590 20l3 8h-6Z"/><path fill="#0a3327" d="M650 51l10 17h-21Z"/><path fill="#fff" d="M650 51l4 7h-8Z"/><path fill="#0a3327" d="M650 41l8 17h-17Z"/><path fill="#fff" d="M650 41l3 7h-7Z"/><path fill="#0a3327" d="M650 32l6 17h-12Z"/><path fill="#fff" d="M650 32l2 7h-5Z"/><path fill="#fff" d="M0 48Q120 56 240 58T470 64T680 68V79Q651.667 87 623.333 79Q595 91 566.667 79Q538.333 85 510 79Q481.667 89 453.333 79Q425 91 396.667 79Q368.333 87 340 79Q311.667 89 283.333 79Q255 85 226.667 79Q198.333 91 170 79Q141.667 87 113.333 79Q85 89 56.6667 79Q28.3333 91 1.42109e-14 79Z"/></svg><svg class="xmas santa" viewBox="0 0 74 74" aria-hidden="true"><path d="M8 66H60q6 0 8-5" fill="none" stroke="#ffd24a" stroke-width="3" stroke-linecap="round"/><path d="M50 38 62 65M22 40 12 64" stroke="#cfd8dc" stroke-width="2" stroke-linecap="round"/><path d="M10 30q-6 16 8 20l10-4-2-20q-10-4-16 4Z" fill="#9a6a3a"/><path d="M28 50l-2 13h9l3-10zM39 50l3 13h8l-3-14z" fill="#a3141f"/><path d="M24 60h12v5H24zM41 60h12v5H41z" fill="#1c1c1c"/><path d="M27 28q9-6 18 0 7 12 4 25H24q-3-14 3-25Z" fill="#d62839"/><path d="M24 50h25v5H24z" fill="#fff"/><path d="M24 42h26v4H24z" fill="#1c1c1c"/><path d="M34 41h6v6h-6z" fill="#ffd24a"/><path d="M42 31q8 2 9 8" fill="none" stroke="#d62839" stroke-width="6" stroke-linecap="round"/><circle cx="51" cy="39" r="3.500" fill="#1c1c1c"/><circle cx="38" cy="20" r="9" fill="#f6c9a5"/><path d="M29 21q1 15 11 14 9-1 8-13-4 4-9 2-6 2-10-3Z" fill="#fff"/><circle cx="46" cy="20" r="2.200" fill="#e8907a"/><circle cx="42" cy="17" r="1.300" fill="#222"/><path d="M28 14Q32 2 42 5q5 3 6 9Z" fill="#d62839"/><path d="M34 5Q22 3 16 12" fill="none" stroke="#d62839" stroke-width="6" stroke-linecap="round"/><circle cx="15" cy="13" r="4" fill="#fff"/><path d="M27 12h22v5H27z" fill="#fff"/></svg><svg class="xmas befana-v" viewBox="0 0 110 80" aria-hidden="true"><path d="M30 58 104 44" stroke="#b9854a" stroke-width="4" stroke-linecap="round"/><path d="M34 53 4 52q-4 9 2 18l31-7Z" fill="#e0b04c"/><path d="M8 57l24 0M9 64l24-4" stroke="#a87a26" stroke-width="1.500"/><path d="M33 52l3 12" stroke="#a3141f" stroke-width="4"/><path d="M34 22q-18 2-18 20 4 8 16 6l8-10Z" fill="#a9743f"/><path d="M30 24l6 5" stroke="#6b431d" stroke-width="3"/><path d="M42 54q-6-20 8-28 14 0 16 14l4 12Z" fill="#7a4fa3"/><path d="M44 50q14 6 30 0l4 8q-18 8-36 3Z" fill="#c23a4b"/><path d="M48 52h7v6h-7zM62 51h6v6h-6z" fill="#ffd24a"/><path d="M72 56l5 12h9" fill="none" stroke="#3b2a4d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 33q9 10 22 14" fill="none" stroke="#5f3a86" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="47.500" r="3.500" fill="#f0c39c"/><path d="M46 24q-3 9 4 12l6-6Z" fill="#e8e8e8"/><circle cx="59" cy="21" r="9.500" fill="#f0c39c"/><path d="M66 18l10 6-9 2Z" fill="#e5a67d"/><circle cx="63" cy="18" r="1.400" fill="#222"/><path d="M61 27q4 2 6 0" fill="none" stroke="#8a3b2a" stroke-width="1.500" stroke-linecap="round"/><path d="M48 24Q44 8 58 8q12 1 11 8-12-4-17 12Z" fill="#c23a4b"/><path d="M52 27l-9 6 2 5 9-8Z" fill="#c23a4b"/><circle cx="55" cy="13" r="1.500" fill="#fff"/><circle cx="62" cy="12" r="1.500" fill="#fff"/><circle cx="50" cy="19" r="1.500" fill="#fff"/></svg><div><h1>Ski Club Fratte Centro</h1><p class="xmas" id="auguri">Buone feste!</p></div><button type="button" id="help" aria-label="Rivedi la guida" title="Rivedi la guida">?</button></header>
+<form class="from" id="f">
+<input id="q" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" aria-label="Punto di partenza" placeholder="Da dove parti?" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+<button class="btn" type="button" id="gps">Usa GPS</button>
+</form>
+<div id="sugg" role="listbox" aria-label="Luoghi suggeriti"></div>
+<div class="tabs" id="tabs"></div>
+<div class="lab">Ordina per</div>
+<div class="row wrap" id="sorts"></div>
+<div class="lab">Quando</div>
+<div class="row" id="days"></div>
+<div id="range">
+<label class="lab rng" for="max"><span>Tempo in auto</span><output id="maxv" for="max"></output></label>
+<input type="range" id="max" min="30" max="310" step="10" value="310">
+<div class="ends"><span>30 min</span><span>Tutte</span></div>
+</div>
+<div class="two"><select id="where" aria-label="Italia o estero"><option value="">Italia ed estero</option><option value="it">Solo Italia</option><option value="ex">Solo estero</option></select>
+<input id="find" aria-label="Cerca località" placeholder="Cerca località"></div>
+<label class="chk"><input type="checkbox" id="all"><span>Mostra anche impianti chiusi ed estero</span></label>
+<div id="msg" role="status"></div>
+<div class="key"><span style="--c:var(--ok)">Si scia</span><span style="--c:var(--warn)">Si può</span><span style="--c:var(--or)">Sconsigliato</span><span style="--c:var(--bad)">Non si scia</span></div>
+<ol id="list"></ol>
+<details><summary>Traffico, incidenti e strade</summary>
+<p>I tempi in auto nella lista sono senza traffico. Per code, incidenti e chiusure di adesso apri una località e tocca l'icona della mappa: il navigatore li mostra già, gratis.</p>
+<p>Il cartellino rosso segnala strade chiuse, quando risultano dagli avvisi raccolti, oppure quando sono previsti almeno 5 cm di neve in giornata. La riga "Strada" di ogni località è una stima fatta dal meteo per il giorno scelto: neve prevista e gelo vicino agli impianti. Non dice se la strada è già stata pulita. Controlla anche <a href="https://www.cciss.it/" target="_blank" rel="noopener">CCISS Viaggiare Informati</a>.</p>
+</details>
+<details><summary>Da dove vengono i dati</summary>
+<p>Impianti e piste: per l'Alto Adige da <a href="https://opendatahub.com" target="_blank" rel="noopener">Open Data Hub</a>, dati pubblici di IDM Alto Adige e LTS. Per altre zone il solo numero di impianti aperti, letto sul sito ufficiale dei gestori, con il link alla fonte in ogni località. Dove manca, controlla sul sito della località. Un dato più vecchio di 3 giorni passa a "da verificare".</p>
+<p>Preferiti: restano solo nel browser di chi li sceglie. Tra i preferiti vedi anche le località chiuse o lontane.</p>
+<p>Visite: contate con <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, senza cookie e senza nomi.</p>
+<p>Comuni e frazioni: nomi e abitanti ISTAT, posizioni <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati.</p>
+<p>Meteo e neve fresca: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati. La neve fresca è la neve naturale a terra stimata dal modello per la mattina del giorno scelto, contando nevicate, temperature e scioglimento. Non è misurata sulle piste.</p>
+<p><b>Condizioni top.</b> Dal più vicino a dove parti, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Mostra quelli con almeno 40 cm di neve fresca; se non ce ne sono, quelli con almeno 20 cm, poi gli altri.</p>
+<p><b>Colori.</b> Conta sempre il problema più grave.<br>Verde: impianti aperti, almeno 40 cm di neve fresca e tempo buono.<br>Giallo: impianti aperti ma meno di 40 cm di neve fresca (quindi probabile neve artificiale) o meno di metà delle piste aperte; oppure nebbia, nevicata da 2 cm, vento da 35 km/h.<br>Arancione: pioggia da 1 mm, nevicata da 10 cm o vento da 50 km/h.<br>Rosso: impianti chiusi, pioggia da 5 mm, nevicata da 20 cm, vento da 70 km/h o temporali.<br>Dove leggi "impianti da verificare" il colore dipende solo da neve fresca e meteo: controlla sul sito della località che sia aperta.</p>
+<p>Tempi in auto: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, dati © OpenStreetMap.</p>
+<p>Località, posizioni e siti: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, tramite OpenSkiMap e OpenSkiStats (licenza ODbL), con alcune aggiunte a mano. All'estero ci sono le stazioni principali entro circa 45 km da quelle italiane, per ora senza prezzi e impianti aperti.</p>
+<p>Quote: punto più basso e più alto delle piste o degli impianti, arrotondati e indicativi. La temperatura a valle e in cima è stimata con 6,5° in meno ogni 1000 m.</p>
+<p>Skipass: giornaliero adulto di alta stagione, solo per le località di cui abbiamo letto anche il listino, il 27 dicembre 2026. Fa sempre fede il prezzo pubblicato dalla località.</p>
+<p>Mezza giornata, ore e punti: prezzi adulto di alta stagione 2026/27, letti il 27 dicembre 2026. Dove c'è scritto "alla cassa" il biglietto esiste ma il prezzo non è pubblicato in modo leggibile. In bassa stagione di solito si spende meno; online i prezzi possono cambiare ogni giorno.</p>
+</details>
+<p class="note">Sito amatoriale e gratuito, senza pubblicità, non collegato ai gestori degli impianti. Meteo, strade, impianti e prezzi sono indicativi e possono contenere errori: prima di partire controlla i siti ufficiali e i bollettini valanghe. <a href="privacy.html">Privacy</a></p>
+</main>
+<dialog id="tour" aria-labelledby="tt" aria-describedby="tx"><div id="hole"></div><div id="tip"><h2 id="tt"></h2><p id="tx"></p><div><button type="button" id="skip">Salta</button><small id="tn"></small><button type="button" class="btn" id="next" autofocus>Avanti</button></div></div></dialog>
+<script>
+// nome | regione | lat | lon | quota minima-massima | prezzo | nota prezzo | sito | nazione
+const R=`Courmayeur|Valle d'Aosta|45.791|6.966|1196-2749|75||https://www.courmayeur-montblanc.com/|IT
+La Thuile|Valle d'Aosta|45.716|6.950|1468-2608|61||https://www.espacesanbernardo.ski/|IT
+Pila|Valle d'Aosta|45.686|7.317|1533-2730|60||https://www.pila.it/|IT
+Cervinia|Valle d'Aosta|45.934|7.630|1558-3462|64|||IT
+Valtournenche|Valle d'Aosta|45.876|7.624|1559-3092|44|||IT
+Torgnon|Valle d'Aosta|45.805|7.570|1540-2258|39.5||https://www.torgnon.org/|IT
+Champoluc|Valle d'Aosta|45.832|7.726|1582-3083|||https://monterosaski.eu/en|IT
+Gressoney|Valle d'Aosta|45.857|7.813|1637-3268|||https://monterosaski.eu/en|IT
+Champorcher|Valle d'Aosta|45.622|7.607|1444-2493|36||https://www.monterosa-ski.com/|IT
+Cogne|Valle d'Aosta|45.608|7.355|1587-2277|38||https://www.visitcogne.it|IT
+Crevacol|Valle d'Aosta|45.849|7.173|1647-2450|38||https://www.crevacol.it|IT
+Alagna|Piemonte|45.853|7.937|1207-2970|||https://monterosaski.eu/en|IT
+San Domenico|Piemonte|46.252|8.190|1374-2493|||https://www.san-domenico.com/|IT
+Bardonecchia|Piemonte|45.078|6.704|1273-2384|||https://www.bardonecchiaski.com|IT
+Sauze d'Oulx|Piemonte|45.027|6.858|1385-2555|62||https://www.vialattea.it|IT
+Sestriere|Piemonte|44.957|6.879|1600-2786|62||https://www.vialattea.it|IT
+Claviere|Piemonte|44.939|6.750|1537-2581|62||https://www.vialattea.it|IT
+Pragelato|Piemonte|45.014|6.941|1524-2762|62||https://www.vialattea.it/esplora-la-vialattea/|IT
+Prato Nevoso|Piemonte|44.253|7.784|1461-1924|||https://pratonevoso.com/|IT
+Limone Piemonte|Piemonte|44.201|7.576|1064-2056|48||https://www.riservabianca.it/|IT
+Livigno|Lombardia|46.538|10.135|1810-2792|74.5||https://www.skipasslivigno.com/|IT
+Bormio|Lombardia|46.467|10.371|1197-3012|65||https://www.bormioski.eu/|IT
+Santa Caterina Valfurva|Lombardia|46.413|10.494|1721-2886|65||https://www.santacaterinaimpianti.it/|IT
+Aprica|Lombardia|46.154|10.151|1155-2255|||https://www.apricaonline.com/index.php|IT
+Chiesa Valmalenco|Lombardia|46.266|9.850|1525-2350|58||https://www.sondrioevalmalenco.it/|IT
+Madesimo|Lombardia|46.437|9.357|1537-2881|59||https://www.skiareavalchiavenna.it/|IT
+Piani di Bobbio|Lombardia|45.952|9.471|1330-1860|49||https://www.pianidibobbio.com/|IT
+Monte Pora|Lombardia|45.889|10.087|1379-1868|44||https://www.montepora.com/|IT
+Passo del Tonale|Lombardia / Trentino|46.259|10.585|1120-2996|70||https://www.pontedilegnotonale.com/|IT
+Madonna di Campiglio|Trentino|46.230|10.827|1513-2511|89||https://www.funiviecampiglio.it/|IT
+Pinzolo|Trentino|46.161|10.765|849-2098|||https://www.pinzolo.it/|IT
+Andalo - Paganella|Trentino|46.167|11.004|1024-2124|78||https://www.paganella.net/|IT
+Monte Bondone|Trentino|46.020|11.056|1183-2087|||https://www.skimontebondone.it/|IT
+Folgaria|Trentino|45.916|11.170|1176-1812|63||https://www.alpecimbra.it/|IT
+Canazei - Val di Fassa|Trentino|46.477|11.771|1440-2423|79||https://www.fassa.com/|IT
+Moena - Alpe Lusia|Trentino|46.376|11.660|1182-2339|||https://www.skiareaalpelusia.it/|IT
+Predazzo - Latemar|Trentino|46.312|11.602|1539-2422|74||https://www.latemar.it/|IT
+San Martino di Castrozza|Trentino|46.262|11.802|1401-2351|73||https://www.sanmartino.com/|IT
+Selva di Val Gardena|Alto Adige|46.555|11.760|1257-2507|||https://www.valgardena.it/|IT
+Alpe di Siusi|Alto Adige|46.541|11.619|1221-2221|||https://www.seiseralm.it/|IT
+Corvara - Alta Badia|Alto Adige|46.550|11.873|1341-2526|||https://www.altabadia.org/|IT
+Brunico - Plan de Corones|Alto Adige|46.783|11.937|944-2273|83||https://www.kronplatz.com/|IT
+Sesto - Tre Cime|Alto Adige|46.702|12.350|1134-2223|83||https://www.dreizinnen.com/|IT
+Carezza|Alto Adige|46.409|11.600|1183-2324|75||https://carezza.it/|IT
+Plose - Bressanone|Alto Adige|46.687|11.687|1038-2503|||https://www.plose.org/|IT
+Rio Pusteria - Gitschberg|Alto Adige|46.810|11.660|1305-2497|||https://www.gitschberg-jochtal.com|IT
+Racines|Alto Adige|46.855|11.307|1290-2142|||https://www.ratschings-jaufen.it/|IT
+Vipiteno - Monte Cavallo|Alto Adige|46.897|11.424|958-2117|63||https://www.rosskopf.com/|IT
+Klausberg|Alto Adige|46.994|11.983|1035-2477|77||https://www.skiworldahrntal.it/|IT
+Speikboden|Alto Adige|46.920|11.954|938-2398|77||https://www.skiworldahrntal.it/|IT
+Val Senales|Alto Adige|46.757|10.784|2002-3200|||https://www.schnalstal.com/|IT
+Solda|Alto Adige|46.516|10.595|1843-3212|||https://seilbahnensulden.it/|IT
+San Martino in Sarentino|Alto Adige|46.690|11.390|1562-2440|||https://www.reinswald.com/|IT
+Cortina d'Ampezzo|Veneto|46.537|12.136|1204-2739|84||https://skipasscortina.com/|IT
+Arabba|Veneto|46.497|11.875|1607-2488|||https://www.arabba.it|IT
+Marmolada - Malga Ciapela|Veneto|46.428|11.905|1454-3237|||https://www.visitmarmolada.com/|IT
+Alleghe - Civetta|Veneto|46.406|12.021|979-2080|72||https://www.skicivetta.com/|IT
+Sappada|Friuli-Venezia Giulia|46.567|12.692|1197-2009|55||https://www.turismofvg.it/en/mountain365/ski-area-sappada?LangSetCMS=en|IT
+Forni di Sopra|Friuli-Venezia Giulia|46.420|12.581|881-2068|55||https://www.turismofvg.it/|IT
+Piancavallo|Friuli-Venezia Giulia|46.107|12.520|1266-1813|55||https://www.turismofvg.it/en/mountain365/ski-area-piancavallo|IT
+Ravascletto - Zoncolan|Friuli-Venezia Giulia|46.524|12.922|888-1964|55||https://www.turismofvg.it/en/mountain365/ski-area-ravascletto-zoncolan|IT
+Tarvisio|Friuli-Venezia Giulia|46.505|13.578|746-1774|55||https://www.turismofvg.it/en/mountain365/tarvisio|IT
+Sella Nevea|Friuli-Venezia Giulia|46.390|13.475|1107-2137|55||https://www.turismofvg.it/|IT
+Sestola - Monte Cimone|Emilia-Romagna|44.216|10.755|1305-1861|57||https://www.cimonesci.it/|IT
+Corno alle Scale|Emilia-Romagna|44.138|10.832|1417-1940|||https://www.cornoallescale.org/|IT
+Abetone|Toscana|44.145|10.664|1252-1889|||https://multipassabetone.it/|IT
+Terminillo|Lazio|42.464|12.990|1510-1849|||https://www.terminillo.eu/|IT
+Campo Felice|Abruzzo|42.224|13.440|1417-2053||||IT
+Ovindoli|Abruzzo|42.149|13.514|1422-2056|||https://www.ovindolimagnola.it/|IT
+Roccaraso|Abruzzo|41.829|14.050|1298-2130|||https://roccaraso.net/|IT
+Camigliatello Silano|Calabria|39.340|16.440|1370-1762||||IT
+Passo Brocon|Trentino|46.118|11.688|1595-2043|49||https://www.skilagorai.it/|IT
+Folgarida - Marilleva|Trentino|46.300|10.868|1290-2175|89||https://www.funiviecampiglio.it/|IT
+Pejo|Trentino|46.357|10.680|1406-2987|60||https://www.skipejo.it/|IT
+Cavalese - Alpe Cermis|Trentino|46.285|11.460|862-2250|74||https://www.alpecermis.it/|IT
+Passo Lavazè|Trentino|46.358|11.491|1763-1838||||IT
+Passo San Pellegrino - Falcade|Trentino / Veneto|46.378|11.785|1212-2513|||https://www.skiareasanpellegrino.it/|IT
+Passo Rolle|Trentino|46.297|11.787|1874-2216|73||https://www.sanmartino.com|IT
+Alba - Ciampac|Trentino|46.457|11.794|1440-2435|79||https://www.ciampac.it/|IT
+Campitello - Col Rodella|Trentino|46.477|11.741|1412-2686|79||https://www.valdifassalift.it/|IT
+Pozza di Fassa - Buffaure|Trentino|46.428|11.688|1318-2359|79||https://www.fassa.com/|IT
+Vigo di Fassa - Ciampedie|Trentino|46.419|11.673|1331-2095|79||https://www.fassa.com/|IT
+Lavarone|Trentino|45.937|11.270|1181-1549|63||https://www.alpecimbra.it/|IT
+Polsa - San Valentino|Trentino|45.787|10.953|1190-1585|||https://www.brentonicoski.com|IT
+Bolbeno|Trentino|46.033|10.737|583-753||||IT
+Passo Mendola|Trentino / Alto Adige|46.417|11.209|1210-1597||||IT
+Ruffrè|Trentino|46.416|11.178|1210-1597||||IT
+Panarotta|Trentino|46.045|11.320|1513-1928||||IT
+Asiago|Veneto|45.875|11.510|990-1731|47|||IT
+San Vito di Cadore|Veneto|46.460|12.206|1096-1569|56||https://www.skiareasanvito.com/|IT
+Malcesine - Monte Baldo|Veneto|45.765|10.810|1445-1836|||https://www.funiviedelbaldo.it|IT
+Tonezza - Fiorentini|Veneto|45.887|11.281|1439-1846|63|||IT
+Monte Avena|Veneto|46.030|11.825|1017-1456|||https://comune.pedavena.bl.it/vivere-il-comune/cose-da-fare-e-vedere/monte-avena/|IT
+Nevegal|Veneto|46.087|12.289|1048-1664|||https://dolomitiskiline.com/|IT
+Recoaro Mille|Veneto|45.683|11.205|1010-1628||||IT
+San Giorgio - Lessinia|Veneto|45.687|11.078|1494-1802||||IT
+Auronzo di Cadore|Veneto|46.552|12.440|858-1579|||https://www.auronzomisurina.it/|IT
+Misurina|Veneto|46.582|12.254|1752-2113|||https://www.auronzomisurina.it/|IT
+Padola - Comelico|Veneto|46.600|12.477|1198-1941|||https://www.valcomelicodolomiti.it/|IT
+Merano 2000|Alto Adige|46.668|11.196|1617-2295|62.5||https://www.meran2000.com/|IT
+Val d'Ultimo - Schwemmalm|Alto Adige|46.533|10.990|1512-2624|||https://www.merano-suedtirol.it/de/schwemmalm.html|IT
+San Valentino alla Muta - Haideralm|Alto Adige|46.770|10.531|1457-2304|70||https://www.schoeneben.it/|IT
+Resia - Belpiano|Alto Adige|46.826|10.520|1408-2496|70||https://www.schoeneben.it/|IT
+Watles|Alto Adige|46.701|10.510|1725-2554|59||https://www.watles.net/|IT
+Ladurns|Alto Adige|46.955|11.367|1138-2022|57||https://www.ladurns.it/|IT
+Plan - Val Passiria|Alto Adige|46.797|11.083|1598-2500|58||https://www.pfelders.info/|IT
+Corno del Renon|Alto Adige|46.578|11.437|1533-2254|46||https://www.ritten.com/en/1500-rittner-horn|IT
+Sauris|Friuli-Venezia Giulia|46.467|12.709|1201-1409|55||https://www.turismofvg.it/|IT
+Foppolo - Carona|Lombardia|46.043|9.757|1636-2149|||https://www.foppolo.ski/|IT
+Colere|Lombardia|45.975|10.083|1058-2176|48||https://www.colereski.it|IT
+Piazzatorre|Lombardia|45.993|9.689|1067-1776|||https://www.piazzatorre.eu/|IT
+Borno|Lombardia|45.947|10.199|950-1686|||https://www.bornomontealtissimo.it/|IT
+Maniva|Lombardia|45.829|10.391|1471-2082|40||https://www.manivaski.it/|IT
+Montecampione|Lombardia|45.827|10.191|1143-1840|||https://www.consorziomontecampione.it/|IT
+Lizzola|Lombardia|46.022|10.030|1257-2028|||https://www.nuovalizzola.it/|IT
+Pescegallo - Valgerola|Lombardia|46.036|9.547|1453-1985|||https://www.pescegallovalgerola.it/|IT
+Alpe di Mera|Piemonte|45.771|8.095|684-1738|48||https://alpedimera.it/|IT
+Artesina|Piemonte|44.247|7.750|801-2091|||https://www.artesina.it/|IT
+Pian Munè - Paesana|Piemonte|44.648|7.243|1531-2086|||https://www.pianmune.it/|IT
+Macugnaga|Piemonte|45.968|7.967|1322-2877|||https://macugnagamonterosaski.com/|IT
+Domobianca|Piemonte|46.117|8.243|1090-1843|||https://www.domobianca365.it/|IT
+Bielmonte|Piemonte|45.663|8.087|1219-1620|||https://www.oasizegna.com/it/inverno/|IT
+Mottarone|Piemonte|45.882|8.452|1198-1489|||https://www.mottarone.it/ski-park/|IT
+Prali|Piemonte|44.893|7.050|1477-2488|||https://www.praliskiarea.com/|IT
+Lurisia|Piemonte|44.300|7.700|825-1755|||https://www.lurisiamontepigna.com/|IT
+Frabosa Soprana|Piemonte|44.288|7.806|887-1735|||https://www.pratonevoso.com/|IT
+Pontechianale|Piemonte|44.621|7.030|1599-2659|||https://pontechianalesci.it/|IT
+Antagnod|Valle d'Aosta|45.817|7.686|1726-2306|31||https://www.visitmonterosa.com/|IT
+Brusson|Valle d'Aosta|45.766|7.760|1735-2236|31||https://www.visitmonterosa.com/|IT
+Chamois|Valle d'Aosta|45.829|7.603|1814-2494|30.5||https://www.skilife.ski/en/chamois/|IT
+Cerreto Laghi|Emilia-Romagna|44.301|10.250|1224-1844|||https://cerretolaghi.info/|IT
+Passo Penice|Emilia-Romagna|44.790|9.320|1068-1141||||IT
+Doganaccia - Cutigliano|Toscana|44.124|10.780|1433-1667|||https://www.doganaccia2000.it/|IT
+Monte Amiata|Toscana|42.888|11.625|1368-1722||||IT
+Sarnano - Sassotetto|Marche|43.020|13.240|1259-1587|||https://www.sarnanoneve.it/|IT
+Bolognola|Marche|42.993|13.228|1257-1646|||https://www.bolognolaski.it/|IT
+Campo Staffi|Lazio|41.937|13.333|1490-1930|||https://www.campostaffi.it/|IT
+Monte Livata|Lazio|41.942|13.160|1609-1738||||IT
+Campo Imperatore|Abruzzo|42.428|13.520|1892-2191|||https://www.ilgransasso.it/|IT
+Prati di Tivo|Abruzzo|42.503|13.563|1399-1807|||https://www.pratiditivo.it/|IT
+Passo Lanciano - Majelletta|Abruzzo|42.185|14.100|1301-1620|||https://www.majellettawe.it/|IT
+Campitello Matese|Molise|41.465|14.387|1418-1824|||https://matese.ski/|IT
+Laceno|Campania|40.808|15.120|1097-1652||||IT
+Lorica|Calabria|39.266|16.476|1397-1872|||https://web.ferroviedellacalabria.it/lorica/|IT
+Gambarie|Calabria|38.170|15.840|1316-1820|||https://www.gambarie.it/|IT
+Etna Nord|Sicilia|37.796|15.040|1807-2349|||https://www.etnasci.it/|IT
+Caldirola|Piemonte|44.720|9.144|1091-1440|||https://www.seggioviacaldirola.it/|IT
+Pian del Poggio|Lombardia|44.688|9.206|1329-1690|||https://www.seggioviapiandelpoggio.it/|IT
+Gressoney-Saint-Jean|Valle d'Aosta|45.758|7.832|1369-2043|31||https://www.visitmonterosa.com/|IT
+Valgrisenche|Valle d'Aosta|45.636|7.067|1618-1800|||https://www.valgrisencheski.it/|IT
+Rhêmes-Notre-Dame|Valle d'Aosta|45.578|7.129|1687-2096|23||https://rhemesvacanze.it/|IT
+Pescocostanzo - Vallefura|Abruzzo|41.889|14.053|1456-1756|||https://www.facebook.com/PescocostanzoVallefura/app/1732184487006774/|IT
+Passo San Leonardo|Abruzzo|42.075|14.026|1208-1345||||IT
+Pescasseroli|Abruzzo|41.816|13.761|1235-1812|||https://www.sciareapescasseroli.it/|IT
+Scanno|Abruzzo|41.894|13.874|1165-1876||||IT
+Passo Godi|Abruzzo|41.836|13.934|1535-1754||||IT
+Campo di Giove|Abruzzo|41.997|14.099|1160-1784|||https://maiellaparkexperience.com/|IT
+Monte Piselli|Abruzzo|42.784|13.584|1087-1650|||https://montigemelli.it/impianti-sciistici/|IT
+Prato Selva|Abruzzo|42.520|13.491|1376-1774|||https://www.facebook.com/pratoselvamountain/|IT
+Campigna|Emilia-Romagna|43.878|11.716|1478-1630||||IT
+Monte Fumaiolo|Emilia-Romagna|43.793|12.079|1269-1376|||https://www.fumaioloturismo.it/-/piste-da-sci-monte-fumaiolo|IT
+Piane di Mocogno|Emilia-Romagna|44.285|10.654|1238-1608|||https://www.pianedimocogno.it/|IT
+Sant'Anna Pelago|Emilia-Romagna|44.185|10.544|1097-1579|||https://www.nordappennino.it/|IT
+Pratospilla|Emilia-Romagna|44.360|10.107|1356-1682|||https://www.pratospilla.pr.it|IT
+Schia - Monte Caio|Emilia-Romagna|44.468|10.162|1182-1495|||https://www.schiamontecaio.it|IT
+Ventasso Laghi|Emilia-Romagna|44.386|10.275|1313-1503|||https://stazione-sciistica-ventasso-laghi.webnode.it/|IT
+Febbio|Emilia-Romagna|44.297|10.427|1149-2065|||https://www.infofebbio.com/|IT
+Schilpario|Lombardia|46.005|10.163|1140-1215|||https://centrofondoschilpario.com/|IT
+Conca dell'Alben|Lombardia|45.881|9.777|1345-1419|||https://www.facebook.com/sciclubvalserina/|IT
+Passo della Presolana|Lombardia|45.929|10.084|1200-1617||||IT
+Selvino|Lombardia|45.778|9.771|944-1099|||https://www.selvinosport.it/|IT
+Spiazzi di Gromo|Lombardia|45.964|9.963|1159-1697|||https://www.spiazzidigromo.it/|IT
+Zambla Alta|Lombardia|45.894|9.800|1232-1293||||IT
+Val Palot|Lombardia|45.788|10.172|1071-1326||||IT
+Gaver - Bagolino|Lombardia|45.916|10.456|1451-1589|||https://bagolinoinfo.it/en/winter-activities/mountaineering-nordic-skiing-snowshoeing-bagolino/|IT
+Lanzo d'Intelvi|Lombardia|45.971|9.009|919-1198||||IT
+Piani di Artavaggio|Lombardia|45.932|9.510|1610-1648|||https://www.pianidibobbio.com/artavaggio|IT
+Pian delle Betulle|Lombardia|46.030|9.391|1475-1722||||IT
+Alpe Cainallo|Lombardia|45.986|9.365|1245-1258||||IT
+Teglio - Prato Valentino|Lombardia|46.190|10.055|1670-2480|||https://alpeteglio.com/|IT
+San Colombano - Cima Piazzi|Lombardia|46.482|10.302|1337-2368|62||https://www.cimapiazzi.eu/|IT
+Passo Forcora|Lombardia|46.074|8.773|1168-1306|||https://www.forcoraski.it/|IT
+Forcella Aurine|Veneto|46.233|11.975|1302-1446|||https://www.aurineskidolomiti.it/|IT
+Lagazuoi - 5 Torri|Veneto|46.519|12.055|1654-2731||||IT
+Monte Valbella|Veneto|45.872|11.566|1134-1310|||https://www.valbella-sciovie.com/|IT
+Le Melette|Veneto|45.922|11.568|1422-1731|47||https://www.lemelette.it/|IT
+Monte Verena|Veneto|45.916|11.405|1640-2002|46||https://www.skiverena.com/|IT
+Biancoia|Veneto|45.824|11.630|1099-1232|||https://www.scioviebiancoia.it/|IT
+Val Formica|Veneto|45.971|11.402|1640-1763|||https://www.valformica.it/|IT
+Kaberlaba|Veneto|45.849|11.501|997-1153|||https://www.kaberland.com/inverno/|IT
+Prà Alpesina|Veneto / Trentino|45.764|10.869|1445-1836|||https://www.funiviedelbaldo.it|IT
+Riva di Tures|Alto Adige|46.952|12.063|1581-1833|||https://www.ahrntal.com/de/winterurlaub-im-ahrntal/skigebiete/skigebiet-rein-in-taufers.html|IT
+Passo Oclini|Alto Adige|46.341|11.443|1842-2227|||https://jochgrimm.com|IT
+Val di Funes|Alto Adige|46.637|11.714|1244-1488|||https://www.odlesdolomites.com/en/experiences/winter/alpine-skiing/|IT
+Terento|Alto Adige|46.834|11.780|1235-1381|||https://skilift-terenten.com/|IT
+Anterselva|Alto Adige|46.850|12.083|1243-1586|||https://www.antholzertal.com/de/infos/skilift-riepen-_3959|IT
+Nova Ponente|Alto Adige|46.404|11.442|1398-1524||||IT
+San Vigilio - Lana|Alto Adige|46.624|11.129|1497-1834|||https://www.vigiljoch.com/|IT
+Monte San Pietro|Alto Adige|46.393|11.388|1354-1469||||IT
+Ramudla|Alto Adige|46.724|10.682|1786-1868||||IT
+Antermoia|Alto Adige|46.690|11.844|1523-1684||||IT
+Val Casies|Alto Adige|46.770|12.108|1226-1731|||https://www.gsieser-tal.com/de/aktiv-erleben/skifahren-snowboarden/dorflifte.html|IT
+Trafoi|Alto Adige|46.561|10.508|1521-2388|||https://www.ortlerskiarena.com/de/skigebiete/vinschgau/trafoi-am-ortler.html|IT
+Pradis|Trentino|46.155|11.290|1021-1053|||https://www.winterparkpradis-ci.it/|IT
+Predaia|Trentino|46.325|11.145|1260-1392||||IT
+Garessio 2000|Piemonte|44.210|7.935|1315-1933|||https://www.garessio2000.ski/|IT
+Argentera|Piemonte|44.386|6.968|1629-2519|||https://www.vallestura.cn.it/Home/Guida-al-paese?IDDettaglio=29779|IT
+San Giacomo di Roburent|Piemonte|44.268|7.886|974-1605|||https://www.sangiacomocardiniski.com|IT
+Monesi di Triora|Piemonte / Liguria|44.070|7.742|1371-2157||||IT
+Saint Grée di Viola|Piemonte|44.269|7.954|1053-1740|||https://stgree.net/|IT
+Rucas di Bagnolo|Piemonte|44.747|7.220|1483-1788|||https://rucaski.com/|IT
+Sampeyre|Piemonte|44.575|7.188|947-1850|||https://www.comune.sampeyre.cn.it/pagine/3/Impianti-di-risalita|IT
+Crissolo|Piemonte|44.696|7.151|1363-2313|||https://www.comune.crissolo.cn.it/pagine/7/Sport-e-escursionismo|IT
+Pian del Frais|Piemonte|45.111|6.991|1461-1886||||IT
+Ala di Stura|Piemonte|45.308|7.310|1018-1727|||https://www.aladisturaski.it/|IT
+Usseglio - Pian Benot|Piemonte|45.222|7.229|1629-2057|||https://www.pianbenot.it/|IT
+Sansicario|Piemonte|44.948|6.801|1549-2688|62||https://www.vialattea.it|IT
+Pian Neiretto|Piemonte|45.029|7.221|1231-1521|||https://pianneiretto.it/|IT
+Piana di Vigezzo|Piemonte|46.151|8.481|1254-2053|||https://www.facebook.com/@pianadivigezzo/|IT
+Alpe Devero|Piemonte|46.310|8.255|1640-2200||||IT
+Druogno|Piemonte|46.127|8.427|828-888||||IT
+Cheggio|Piemonte|46.086|8.121|1461-1540|||https://www.facebook.com/AndollaSkiSciovieAlpeCheggio/|IT
+Val Formazza|Piemonte|46.371|8.425|1274-1775|||https://www.comune.formazza.vb.it/it-it/vivere-il-comune/sport/impianti-sciistici-vigezzo-friends-s-r-l-19933-1-cc23dcd0bec1816cd439c80b72eefe88|IT
+Malesco|Piemonte|46.121|8.502|794-911||||IT
+Pramollo - Nassfeld|Friuli-Venezia Giulia / Austria|46.540|13.285|612-1996|||https://www.nassfeld.at/|IT
+Val d'Aveto|Liguria|44.554|9.481|1270-1778|||https://www.montebue.com/|IT
+Careggine|Toscana|44.095|10.316|1102-1208|||https://www.genzianella.net/wp/portfolio-items/sci-snowboard/|IT
+Casone di Profecchia|Toscana|44.210|10.444|1324-1430||||IT
+Zum Zeri|Toscana|44.387|9.750|1341-1573|||https://www.zumzeri.net/|IT
+Ussita - Frontignano|Marche|42.916|13.166|1339-1964|||https://www.frontignano360.it/|IT
+Monte Prata|Marche|42.872|13.200|1558-1786|||https://sibillini.palple.net/monteprata2.html|IT
+Monte Carpegna|Marche|43.804|12.332|1232-1390|||https://www.eremomontecarpegna.it/|IT
+Monte Nerone|Marche|43.562|12.513|1273-1417|||https://www.scioviemontenerone.it/|IT
+Monte Catria|Marche|43.481|12.703|576-1482|||https://www.montecatria.com/|IT
+Campocatino|Lazio|41.835|13.332|1615-1940|||https://www.familyparkcampocatino.it/|IT
+Campo Stella - Leonessa|Lazio|42.512|12.982|1170-1723|||https://www.leonessano.it/|IT
+Selvarotonda|Lazio|42.616|13.119|1543-1783||||IT
+Capracotta|Molise|41.814|14.251|1385-1647|||https://capracotta.com/|IT
+Sellata - Arioso|Basilicata|40.506|15.762|1367-1723|||https://www.skisellata.it/arioso.asp|IT
+Monte Sirino|Basilicata|40.142|15.843|1423-1878|||https://www.montesirinosci.it/|IT
+Viggiano|Basilicata|40.383|15.867|1394-1514|||https://viggianosci.webnode.it/|IT
+Villaggio Palumbo|Calabria|39.186|16.645|1328-1651|||https://www.palumbosila.it/|IT
+Etna Sud - Nicolosi|Sicilia|37.709|14.999|1928-2597||||IT
+Piano Battaglia|Sicilia|37.873|14.021|1564-1834|||https://www.palermoenergiaspa.it/piano-battaglia/|IT
+Bruncu Spina|Sardegna|40.019|9.303|1558-1822|||https://www.bruncuspina.com/|IT
+Ollomont|Valle d'Aosta|45.850|7.308|1382-1474|||https://www.comune.ollomont.ao.it/|IT
+La Magdeleine|Valle d'Aosta|45.810|7.617|1120-1805|||https://visitlamagdeleine.com/sport-e-turismo/area-sportiva/|IT
+Oropa|Piemonte|45.628|7.978|1208-2377||||IT
+Entracque|Piemonte|44.241|7.398|947-1110||||IT
+Les Deux Alpes|Alte Alpi, Francia|44.995|6.118|1284-3511|||https://www.les2alpes.com|FR
+Val d'Allos - La Foux|Alta Provenza, Francia|44.327|6.582|1700-2592|||https://www.valdallos.com/|FR
+Innsbruck - Nordkette|Tirolo, Austria|47.276|11.397|867-2277|||https://www.nordkette.com/|AT
+Les Ménuires|Savoia, Francia|45.378|6.506|1386-3051||||FR
+Arolla|Vallese, Svizzera|46.021|7.481|1982-2880|||https://www.arolla.com/|CH
+Valloire - Valmeinier|Savoia, Francia|45.163|6.442|1406-2741|||https://www.skipass-valmeinier.com/en/domaine-galibier-thabor|FR
+Visperterminen|Vallese, Svizzera|46.257|7.914|1379-2302|||https://www.heidadorf.ch/freizeit/bergbahnen/bergbahnen|CH
+Le Sauze|Alta Provenza, Francia|44.371|6.681|1374-2438|||https://www.sauze.com|FR
+Mayrhofen Hippach|Tirolo, Austria|47.188|11.858|616-2468|||https://www.zillertal.at/en/winter/holidays/ski-areas/ski-und-gletscherwelt-3000.html|AT
+Unterbäch - Eischoll|Vallese, Svizzera|46.292|7.801|1232-2432|||https://unterbaech.ch/unterbaech/ferienregion/augstbordregion/|CH
+Galtür|Tirolo, Austria|46.963|10.152|1630-2295|||https://www.galtuer.com/|AT
+Les Contamines|Savoia, Francia|45.816|6.730|1158-2444|||https://www.lescontamines.net/|FR
+St. Moritz - Corvatsch|Grigioni, Svizzera|46.427|9.779|1774-3297|||https://www.engadin.ch/de/langlauf|CH
+Orelle|Savoia, Francia|45.223|6.556|2338-3221||||FR
+Elfer - Neustift|Tirolo, Austria|47.104|11.318|979-1808|||https://www.stubai.at/skigebiete/elferlifte/|AT
+Bovec - Kanin|Alto Isonzo, Slovenia|46.335|13.545|980-2223|||https://www.kanin.si/|SI
+Saint-Luc - Chandolin|Vallese, Svizzera|46.226|7.607|1680-2973|||https://www.anniviers.ch/|CH
+Grindelwald First|Berna, Svizzera|46.636|8.045|1035-2497|||https://www.jungfrau.ch/de-ch/grindelwaldfirst/|CH
+La Norma|Savoia, Francia|45.199|6.696|1352-2724|||https://www.la-norma.ski/|FR
+Seefeld - Gschwandtkopf|Tirolo, Austria|47.324|11.177|1181-1497|||https://www.skigebiet-seefeld.at/|AT
+Grindelwald - Wengen|Berna, Svizzera|46.623|7.999|938-2394|||https://www.jungfrau.ch/de-ch/jungfrau-ski-region/grindelwald-wengen/|CH
+Schlick 2000|Tirolo, Austria|47.156|11.338|1004-2236|||https://www.stubai.at/skigebiete/schlick2000/|AT
+Courchevel|Savoia, Francia|45.433|6.643|1110-2702||||FR
+Nax - Mont Noble|Vallese, Svizzera|46.223|7.466|1508-2638|||https://naxmontnoble.ch/|CH
+Vals|Grigioni, Svizzera|46.608|9.162|1281-2849|||https://www.vals.ch/|CH
+Brigels - Waltensburg - Andiast|Grigioni, Svizzera|46.785|9.091|1102-2412|||https://www.brigels-bergbahnen.ch|CH
+Orcières Merlette|Alte Alpi, Francia|44.697|6.330|1826-2732|||https://orcieres.com/|FR
+Feldis|Grigioni, Svizzera|46.795|9.421|1480-1974|||https://viamala.ch/informieren/destination/domleschg/bergbahnen-feldis/winter.html|CH
+Gerlitzen|Carinzia, Austria|46.670|13.901|1002-1909|||https://www.gerlitzen.com/|AT
+Savognin|Grigioni, Svizzera|46.590|9.562|1168-2700||||CH
+Zuoz|Grigioni, Svizzera|46.599|9.950|1705-2450|||https://www.engadin.ch/en/ski-snowboard/zuoz/|CH
+Rothwald|Vallese, Svizzera|46.276|8.044|1754-2270|||https://www.rothwald.ch/|CH
+Valfréjus|Savoia, Francia|45.175|6.660|1552-2726|||https://www.valfrejus.ski/|FR
+Kals-Matrei|Tirolo, Austria|46.989|12.564|925-2422|||https://www.gg-resort.at/|AT
+Saas-Almagell|Vallese, Svizzera|46.094|7.960|1673-2345||||CH
+Hochoetz|Tirolo, Austria|47.206|10.918|1408-2268|||https://www.oetz.com/winter/ski-area-hochoetz/ski-area-information.html|AT
+Chamonix - Balme Vallorcine|Alta Savoia, Francia|46.031|6.942|1262-2255|||https://en.chamonix.com/activities/winter/skiing-in-chamonix-mont-blanc-valley/list-of-ski-areas/ski-area-balme-vallorcine|FR
+Davos - Parsenn|Grigioni, Svizzera|46.888|9.840|810-2827||||CH
+Chamonix - Grands Montets|Alta Savoia, Francia|45.974|6.935|1232-3232|||https://www.chamonix.com/grands-montets-ski-area,285,en.html|FR
+Les Saisies|Savoia, Francia|45.753|6.577|1180-2046|||https://www.lessaisies.com/|FR
+Skiarena Andermatt-Sedrun|Uri, Svizzera|46.640|8.601|1436-2595|||https://andermatt-sedrun-disentis.ch|CH
+Pra-Loup|Alta Provenza, Francia|44.360|6.609|1495-2497|||https://www.praloup.com/|FR
+Queyras - Molines/Saint-Véran|Alte Alpi, Francia|44.721|6.849|1739-2805|||https://www.queyras.ski/|FR
+Crest-Voland Cohennoz|Savoia, Francia|45.792|6.505|1215-1607|||https://www.crestvoland.com/|FR
+Auron|Alpi Marittime, Francia|44.251|6.914|1597-2445|||https://hiver.auron.com/|FR
+Bellwald|Vallese, Svizzera|46.435|8.164|1621-2558|||https://www.bellwald.ch/|CH
+Crévoux|Alte Alpi, Francia|44.544|6.604|1615-2537|||https://www.serreponcon.com/crevoux/|FR
+Ski Juwel Alpbachtal-Wildschönau|Tirolo, Austria|47.391|11.925|818-2031|||https://skijuwel.com|AT
+Arosa Lenzerheide|Grigioni, Svizzera|46.771|9.537|1240-2856|||https://arosalenzerheide.ch|CH
+Pralognan-la-Vanoise|Savoia, Francia|45.384|6.712|1405-2352|||https://www.pralognan.com|FR
+Axamer Lizum - Muttereralm|Tirolo, Austria|47.222|11.320|892-2334|||https://www.muttereralm.at/|AT
+Queyras - Haut-Guil (Abriès)|Alte Alpi, Francia|44.792|6.938|1548-2401|||https://abries-queyras.com/ski-alpin-abries.html|FR
+Gerlosstein / Hainzenberg|Tirolo, Austria|47.209|11.908|920-1830|||https://www.zillertalarena.com|AT
+Bergün/Bravuogn|Grigioni, Svizzera|46.626|9.744|1367-2557|||https://www.berguen-filisur.graubuenden.ch/en/bergun-filisur-tourismus-ag-sportbahnen|CH
+Kappl|Tirolo, Austria|47.064|10.367|1172-2639|||https://www.kappl.com/|AT
+Tschappina Heinzenberg|Grigioni, Svizzera|46.698|9.372|1123-2163|||https://www.skilifte-tschappina.ch/|CH
+Kranjska Gora|Alta Carniola, Slovenia|46.483|13.772|806-1568|||https://ski-kranjska-gora.com|SI
+Glungezer|Tirolo, Austria|47.249|11.540|940-2307|||https://www.glungezerbahn.at/|AT
+St. Anton - Arlberg|Vorarlberg, Austria|47.136|10.262|1280-2642||||AT
+Airolo Pesciüm|Ticino, Svizzera|46.519|8.605|1178-2253|||https://airolo.ch/|CH
+Spieljoch - Fügen|Tirolo, Austria|47.340|11.847|640-2049|||https://www.spieljochbahn.at/|AT
+Isola 2000|Alpi Marittime, Francia|44.191|7.125|1827-2601|||https://www.isola2000.com/|FR
+Vent|Tirolo, Austria|46.862|10.910|1883-2644|||https://www.vent.at|AT
+Arêches Beaufort|Savoia, Francia|45.678|6.566|1018-2319|||https://www.areches-beaufort.com|FR
+Sainte-Foy Tarentaise|Savoia, Francia|45.577|6.894|1507-2620|||https://www.saintefoy-tarentaise.com/english/|FR
+Goldeck|Carinzia, Austria|46.783|13.464|546-2125|||https://sportberg-goldeck.com/|AT
+Val Müstair - Minschuns|Grigioni, Svizzera|46.639|10.327|1681-2652|||https://minschuns.ch/|CH
+Innsbruck - Patscherkofel|Tirolo, Austria|47.229|11.413|890-1965|||https://www.patscherkofelbahn.at/|AT
+Meiringen - Hasliberg|Berna, Svizzera|46.731|8.202|1052-2433|||https://www.meiringen-hasliberg.ch/|CH
+Aussois|Savoia, Francia|45.240|6.738|1532-2693|||https://www.aussois.com|FR
+Bonneval-sur-Arc|Savoia, Francia|45.373|7.051|1794-2948|||https://www.bonneval-sur-arc.com/|FR
+Lauchernalp|Vallese, Svizzera|46.407|7.776|1445-3086|||https://www.loetschental.ch/|CH
+Les Sybelles|Savoia, Francia|45.293|6.232|1083-2588|||https://www.sybelles.ski/|FR
+Dreiländereck - Arnoldstein|Carinzia, Austria|46.540|13.713|691-1538|||https://www.3laendereck.at/|AT
+Albiez-Montrond|Savoia, Francia|45.215|6.334|1490-2012|||https://www.station-albiez.com/|FR
+St. Jakob - Brunnalm|Tirolo, Austria|46.912|12.350|1386-2682|||https://www.stjakob-ski.at/|AT
+Sölden|Tirolo, Austria|46.974|10.991|1345-3249|||https://www.soelden.com/|AT
+Ischgl - Samnaun|Tirolo, Austria|47.002|10.310|1349-2868|||https://www.ischgl.com/|AT
+Praz-sur-Arly|Savoia, Francia|45.824|6.576|1008-1982|||https://www.prazsurarly.com/|FR
+Grimentz - Zinal|Vallese, Svizzera|46.162|7.586|1384-2873|||https://www.valdanniviers.ch/fr/grimentz-zinal-134.html|CH
+Seefeld - Rosshütte|Tirolo, Austria|47.329|11.208|1233-2062|||https://www.seefeld.com/en/rosshuette-winter.html|AT
+Jeizinen|Vallese, Svizzera|46.322|7.729|1554-2189|||https://www.gampel-bratsch-tourismus.ch/|CH
+Bosco Gurin – Grossalp|Ticino, Svizzera|46.315|8.476|1479-2326|||https://www.bosco-gurin.ch|CH
+Saas Grund|Vallese, Svizzera|46.133|7.951|1553-3142||||CH
+San Bernardino - Confin|Grigioni, Svizzera|46.461|9.176|1640-2504|||https://sanbernardino-swissalps.com/sportarena|CH
+Sillian - Hochpustertal|Tirolo, Austria|46.736|12.425|1079-2403|||https://www.hochpustertal-ski.at/|AT
+Le Grand-Bornand|Alta Savoia, Francia|45.947|6.443|930-2028|||https://www.legrandbornand.com/|FR
+Sarn Heinzenberg|Grigioni, Svizzera|46.725|9.384|1308-2050|||https://viamala.ch/de/informieren/destination/heinzenberg/sarn.html|CH
+Lienz - Zettersfeld|Tirolo, Austria|46.840|12.772|1672-2272|||https://www.lienzer-bergbahnen.at/|AT
+Nauders|Tirolo, Austria|46.888|10.503|1343-2734|||https://www.nauders.com/|AT
+Lienz - Hochstein|Tirolo, Austria|46.829|12.748|681-2272||||AT
+Venet|Tirolo, Austria|47.149|10.609|776-2205|||https://www.venet.at/|AT
+La Grave|Alte Alpi, Francia|45.032|6.293|1427-3543|||https://www.la-grave.com|FR
+Fendels|Tirolo, Austria|47.054|10.669|1340-2248|||https://www.kaunertaler-gletscher.at/en/fendels-mountains/winter-mountain/fendels-ski-area.html|AT
+Serre Chevalier|Alte Alpi, Francia|44.898|6.623|1219-2764|||https://www.serre-chevalier.com/|FR
+Megève|Alta Savoia, Francia|45.898|6.704|820-2373||||FR
+Gemsstock–Andermatt|Uri, Svizzera|46.624|8.596|1436-2958|||https://www.andermatt-sedrun-disentis.ch|CH
+La Fouly|Vallese, Svizzera|45.931|7.104|1607-2159|||https://www.saint-bernard.ch/fr/destination/la-fouly-val-ferret-27/|CH
+Queyras - Arvieux|Alte Alpi, Francia|44.783|6.739|1692-2106|||https://lequeyras.com/|FR
+Hochzillertal - Hochfügen|Tirolo, Austria|47.284|11.867|552-2374|||https://www.hochzillertal.com/|AT
+Ghiacciaio dello Stubai|Tirolo, Austria|47.004|11.150|1684-3208|||https://www.stubaier-gletscher.com/|AT
+La Clusaz|Alta Savoia, Francia|45.904|6.423|1030-2476|||https://www.laclusaz.com/|FR
+Vars - Risoul|Alte Alpi, Francia|44.595|6.680|1632-2728|||https://www.vars.com/hiver/|FR
+Grächen|Vallese, Svizzera|46.202|7.856|1618-2863|||https://www.graechen.ch/|CH
+Kühtai|Tirolo, Austria|47.219|11.011|1938-2507|||https://www.kuehtai.info/|AT
+Ovronnaz|Vallese, Svizzera|46.204|7.165|1340-2456|||https://www.ovronnaz.ch/|CH
+Les Karellis|Savoia, Francia|45.228|6.407|1550-2484|||https://www.karellis.com/|FR
+Splügen-Tambo|Grigioni, Svizzera|46.544|9.322|1484-2211|||https://www.spluegen.ch/|CH
+Tignes - Val d'Isère|Savoia, Francia|45.503|6.922|1559-3456|||https://www.espacekilly.com/|FR
+Rifflsee|Tirolo, Austria|46.968|10.862|1673-2805|||https://www.pitztaler-gletscher.at/|AT
+Champex-Lac|Vallese, Svizzera|46.028|7.111|1468-2194|||https://www.saint-bernard.ch/fr/destination/champex-lac-26/|CH
+Les Portes du Mont-Blanc|Alta Savoia, Francia|45.895|6.629|1017-1925|||https://www.lesportesdumontblanc.fr/|FR
+Val d'Allos - Le Seignus|Alta Provenza, Francia|44.236|6.613|1511-2415|||https://www.seignus-allos.fr/|FR
+Puy-Saint-Vincent|Alte Alpi, Francia|44.825|6.497|1150-2666|||https://www.puysaintvincent.com/|FR
+Bivio|Grigioni, Svizzera|46.470|9.649|1770-2542|||https://www.valsurses.ch/de/bivio|CH
+Bad Kleinkirchheim|Carinzia, Austria|46.811|13.775|1012-2143|||https://www.badkleinkirchheim.com/bergbahnen-skigebiet/skigebiet/|AT
+Montgenèvre|Alte Alpi, Francia|44.927|6.718|1761-2581|||https://www.montgenevre.com|FR
+Aletsch Arena|Vallese, Svizzera|46.358|8.041|1075-2872|||https://www.aletscharena.ch/|CH
+Passy - Plaine Joux|Alta Savoia, Francia|45.951|6.744|1329-1727|||https://www.passy-mont-blanc.com|FR
+Diavolezza - Lagalb|Grigioni, Svizzera|46.428|9.975|2084-3003|||https://www.corvatsch-diavolezza.ch/berge/diavolezza|CH
+Val Thorens|Savoia, Francia|45.295|6.547|1726-3181||||FR
+Queyras - Ceillac|Alte Alpi, Francia|44.670|6.778|1652-2449|||https://ceillac.fr/hiver/le-ski-alpin/|FR
+Flumet|Savoia, Francia|45.815|6.537|949-1563|||https://www.valdarly-montblanc.com/villages-stations/flumet-st-nicolas-la-chapelle/|FR
+La Colmiane|Alpi Marittime, Francia|44.066|7.232|1431-1786||||FR
+Zillertal Arena|Salisburghese, Austria|47.240|11.912|571-2501|||https://www.zillertalarena.com/|AT
+Champéry|Vallese, Svizzera|46.175|6.855|1057-2145|||https://www.regiondentsdumidi.ch/fr/destination/6-villages-stations/champery-115/|CH
+Chamonix - Brévent Flégère|Alta Savoia, Francia|45.928|6.863|1047-2505|||https://en.chamonix.com/activities/winter/skiing-in-chamonix-mont-blanc-valley/list-of-ski-areas/domaine-skiable-brevent-flegere|FR
+Avers|Grigioni, Svizzera|46.446|9.541|1980-2515|||https://skiferien-graubuenden.ch/|CH
+Davos - Jakobshorn|Grigioni, Svizzera|46.786|9.821|1531-2563|||https://www.davosklostersmountains.ch/|CH
+Scuol - Motta Naluns|Grigioni, Svizzera|46.804|10.280|1294-2792|||https://www.bergbahnen-scuol.ch/|CH
+Les Marecottes|Vallese, Svizzera|46.115|7.000|1122-2195|||https://www.verticalp-lesmarecottes.ch/|CH
+Leukerbad|Vallese, Svizzera|46.371|7.641|1387-2596|||https://www.leukerbad.ch/|CH
+Notre-Dame-de-Bellecombe|Savoia, Francia|45.809|6.519|1136-2054|||https://www.valdarly-montblanc.com/villages-stations/notre-dame-de-bellecombe/|FR
+Les Orres|Alte Alpi, Francia|44.495|6.561|1552-2702|||https://www.lesorres.com|FR
+Obertilliach - Golzentipp|Tirolo, Austria|46.716|12.621|1430-2225|||https://obertilliacher-bergbahnen.com/|AT
+Le Chazelet|Alte Alpi, Francia|45.058|6.286|1728-2159|||https://www.chazelet.com/|FR
+Vercorin|Vallese, Svizzera|46.262|7.520|1320-2369||||CH
+Mürren/Schilthorn|Berna, Svizzera|46.550|7.897|810-2949|||https://schilthorn.ch/|CH
+Evolène|Vallese, Svizzera|46.121|7.466|1356-2625|||https://www.evolene-region.ch/|CH
+Nara|Ticino, Svizzera|46.461|8.909|914-2114|||https://www.nara.ch/|CH
+Brambrüesch|Grigioni, Svizzera|46.842|9.526|1184-2172|||https://www.churbergbahnen.ch/|CH
+Val Cenis|Savoia, Francia|45.272|6.822|1306-2737|||https://www.valcenis.com|FR
+Les Arcs|Savoia, Francia|45.603|6.784|1199-3214|||https://paradiski.com/|FR
+Wildkogel|Salisburghese, Austria|47.271|12.359|814-2127|||https://www.wildkogel-arena.at/de/bergbahnen-wildkogel/oeffnungszeiten-tarife-sommer.html|AT
+Obersaxen|Grigioni, Svizzera|46.755|9.141|1098-2269|||https://www.obersaxen-mundaun.ch|CH
+Vogel|Alta Carniola, Slovenia|46.269|13.839|560-1792|||https://vogel.si/|SI
+Carì|Ticino, Svizzera|46.499|8.817|1626-2285|||https://cari.swiss/de/|CH
+Méribel|Savoia, Francia|45.440|6.562|1132-2920|||https://www.les3vallees.com/|FR
+Serfaus Fiss Ladis|Tirolo, Austria|47.069|10.645|1222-2817|||https://www.serfaus-fiss-ladis.at/de/winter|AT
+Bergeralm|Tirolo, Austria|47.081|11.457|1066-2175|||https://www.bergeralm.net/|AT
+Pelvoux-Vallouise|Alte Alpi, Francia|44.864|6.487|1230-2222|||https://www.ski-pelvoux.com/|FR
+Bürchen - Törbel|Vallese, Svizzera|46.276|7.824|1476-2508||||CH
+Belalp|Vallese, Svizzera|46.364|7.976|1329-3100|||https://www.belalp.ch/|CH
+Les Houches - Saint-Gervais|Alta Savoia, Francia|45.898|6.711|978-1887|||https://leshouches.montblancnaturalresort.com/en|FR
+Sainte-Anne - La Condamine|Alta Provenza, Francia|44.466|6.719|1834-2409|||https://www.sainte-anne.com|FR
+Le Grand Massif|Alta Savoia, Francia|46.074|6.677|682-2485|||https://www.grand-massif.com/|FR
+Ghiacciaio di Pitztal|Tirolo, Austria|46.945|10.875|1723-3427|||https://www.pitztaler-gletscher.at/|AT
+Hochzeiger|Tirolo, Austria|47.153|10.769|1467-2487|||https://www.hochzeiger.com|AT
+La Plagne|Savoia, Francia|45.560|6.737|1217-3058|||https://paradiski.com/|FR
+Vichères-Bavon|Vallese, Svizzera|45.988|7.156|1595-2264|||https://www.saint-bernard.ch/fr/destination/liddes-vicheres-28/|CH
+Roubion-Les-Buisses|Alpi Marittime, Francia|44.077|7.035|1421-1909|||https://www.roubion.com|FR
+Davos - Rinerhorn|Grigioni, Svizzera|46.745|9.792|1457-2491||||CH
+La Rosière|Savoia, Francia|45.636|6.836|888-2806|||https://www.espacesanbernardo.ski/|FR
+Obergurgl-Hochgurgl|Tirolo, Austria|46.898|11.046|1784-3024|||https://www.obergurgl.com/|AT
+St. Moritz - Corviglia|Grigioni, Svizzera|46.514|9.851|1722-3021|||https://www.mountains.ch/|CH
+Verbier - 4 Vallées|Vallese, Svizzera|46.084|7.222|847-3305|||https://www.4vallees.ch/|CH
+See|Tirolo, Austria|47.078|10.471|1037-2571|||https://www.bergbahn.com/|AT
+Valberg|Alpi Marittime, Francia|44.092|6.981|1414-2025|||https://www.valberg.com|FR
+Saas Fee|Vallese, Svizzera|46.094|7.923|1780-3556|||https://www.saas-fee.ch/|CH
+Zermatt|Vallese, Svizzera|46.022|7.748|1559-3872|||https://www.matterhornparadise.ch|CH
+Ghiacciaio di Hintertux|Tirolo, Austria|47.102|11.669|1485-3245|||https://www.hintertuxergletscher.at|AT`.split("\n").map(s=>{const a=s.split("|");return{n:a[0],r:a[1],la:+a[2],lo:+a[3],lo_:+a[4].split("-")[0],hi:+a[4].split("-")[1],el:Math.round(a[4].split("-").reduce((x,y)=>+x+ +y,0)/100)*50,p:a[5]?+a[5]:null,pn:a[6]||"",u:a[7]||"",c:a[8]}});
+// altri biglietti adulto: località;località | nota | biglietto=prezzo;… ("?" = si vende ma non ho il prezzo). Alta stagione 2026/27 dai listini ufficiali
+const TK={};`Passo Brocon||Mattutino, fino alle 13=37;Pomeridiano, dalle 12=37;2 ore=28;3 ore=33;9 punti=21;18 punti=28;30 punti=38;Notturno, mercoledì e venerdì=20
+Folgaria;Lavarone;Tonezza - Fiorentini||4 ore=54;Giornaliero feriale in bassa stagione=57
+Sappada;Forni di Sopra;Piancavallo;Ravascletto - Zoncolan;Tarvisio;Sella Nevea;Sauris||3 ore=39;4 ore=44;5 ore=48.5
+Alleghe - Civetta||Mattutino, fino alle 13=59;Pomeridiano, dalle 12=55
+San Vito di Cadore||Mattutino, fino alle 13=47;Pomeridiano, dalle 12=43
+San Martino di Castrozza;Passo Rolle||Mattutino, fino alle 13=61;Pomeridiano, dalle 12=55
+Predazzo - Latemar;Cavalese - Alpe Cermis||Pomeridiano, dalle 12=52
+Sesto - Tre Cime||Pomeridiano, dalle 12=68;2 ore e mezza=72
+Brunico - Plan de Corones|Il pomeridiano può costare di più in alta stagione|Pomeridiano, dalle 12=60
+Cortina d'Ampezzo||Mattutino=?;Pomeridiano=?
+Canazei - Val di Fassa;Alba - Ciampac;Campitello - Col Rodella;Pozza di Fassa - Buffaure||Mattutino=?;Pomeridiano=?
+Vigo di Fassa - Ciampedie||Solo Vigo-Ciampedie, 4 ore=52;Solo Vigo-Ciampedie, giornaliero=70;Mattutino=?;Pomeridiano=?
+Carezza||4 ore=56
+Andalo - Paganella|Le ore sono al prezzo più basso di listino: in alta stagione costano qualche euro in più|2 ore=48;3 ore=55;4 ore=59
+Pejo||2 ore=41;3 ore=49;4 ore=53
+Madonna di Campiglio||1 ora=35;2 ore=51;3 ore=62;4 ore=73
+Folgarida - Marilleva||2 ore=43;3 ore=54;4 ore=61
+Passo del Tonale||40 punti=26
+Asiago|Sull'Altopiano ogni stazione ha i suoi biglietti|Verena, mattutino fino alle 12:30=30;Verena, pomeridiano dalle 12:30=30;Verena, 2 ore=26;Verena, 4 ore=38;Verena, giornaliero=46;Verena, giornaliero feriale=42;Le Melette, 2 ore=36;Le Melette, 4 ore=40;Le Melette, giornaliero feriale=37
+Monte Verena||Mattutino, fino alle 12:30=30;Pomeridiano, dalle 12:30=30;2 ore=26;4 ore=38;Giornaliero feriale=42
+Le Melette||2 ore=36;4 ore=40;Giornaliero feriale=37
+Nevegal|Mattutino e pomeridiano sono del listino 2024/25: verifica|Mattutino=25;Pomeridiano=25;Mattutino o pomeridiano nel weekend=28
+Merano 2000||Pomeridiano, dalle 12:30=50;4 ore=56.5
+Ladurns||Pomeridiano, dalle 12:30=48;3 ore=48;4 ore=51
+Klausberg;Speikboden||Mezza giornata=70;3 ore=70
+Plan - Val Passiria||Dalle 11=53.5;Pomeridiano, dalle 12=49.5;Pomeridiano, dalle 13=45;2 ore=40.5;3 ore=43.5;20 punti=75
+Corno del Renon||3 ore=40;4 ore=44
+Vipiteno - Monte Cavallo||Pomeridiano, dalle 12:30=54;3 ore=54;4 ore=57
+San Valentino alla Muta - Haideralm;Resia - Belpiano||Dalle 10:30=63;Pomeridiano, dalle 12=56;Pomeridiano, dalle 13=52;Dalle 14=47
+Watles||Pomeridiano, dalle 12=51.5;Dalle 14=39.5;3 ore=48.5
+Bormio;Santa Caterina Valfurva||4 ore=60
+San Colombano - Cima Piazzi||4 ore=53
+Livigno||Mezza giornata, mattina o pomeriggio=59;Sabato=61;100 punti=35
+Chiesa Valmalenco||3 ore=44;4 ore=50
+Madesimo||Mattutino, fino alle 13=49;Pomeridiano, dalle 12=49;3 ore=49;4 ore=52
+Piani di Bobbio||Giornaliero in bassa stagione=41
+Maniva||2 ore=28;4 ore=37;Giornaliero feriale=34;4 ore feriale=31
+Monte Pora||4 ore=39;Giornaliero in bassa stagione=31;4 ore in bassa stagione=27;Pomeridiano in bassa stagione, dalle 13:30=24;20 punti=21;40 punti=34
+Colere||5 ore=44;Giornaliero in bassa stagione=37;5 ore in bassa stagione=35
+Sestola - Monte Cimone||Mattutino, fino alle 13=47;Pomeridiano, dalle 12:30=45;Dalle 11:30=50;Giornaliero feriale=44;Mattutino feriale=36;Pomeridiano feriale=34;50 punti=34;100 punti=56
+Sestriere;Sauze d'Oulx;Claviere;Pragelato;Sansicario||Pomeridiano, dalle 13 (online)=45.5
+Limone Piemonte||Mattutino, fino alle 13=?;Pomeridiano, dalle 13=?;Giornaliero, prezzo minimo=32
+Alpe di Mera|Il giornaliero cambia prezzo secondo il giorno e l'anticipo|Giornaliero, prezzo minimo=28
+La Thuile||Pomeridiano=48
+Courmayeur||3 ore=64;4 ore=70
+Pila||4 ore=55
+Cervinia||Mezza giornata=51
+Valtournenche|Mezza giornata da verificare: può essere della stagione scorsa|Mezza giornata=34.5
+Torgnon||Mezza giornata=33
+Crevacol||4 ore=33
+Cogne||Mezza giornata=31
+Chamois|Mezza giornata della stagione 2025/26: verifica|Mezza giornata=24
+Champorcher||Mezza giornata=27
+Antagnod;Brusson;Gressoney-Saint-Jean||Mezza giornata=23
+Rhêmes-Notre-Dame||Mezza giornata=19
+Valgrisenche|Mezza giornata della stagione 2025/26: verifica|Mezza giornata=17`.split("\n").forEach(l=>{const[n,o,t]=l.split("|");n.split(";").forEach(x=>TK[x]={o,t:t.split(";").map(y=>y.split("="))})});
+// tessera a valore Dolomiti Superski: a ogni salita scala punti, uguale in tutte queste zone
+`Cortina d'Ampezzo;San Vito di Cadore;Auronzo di Cadore;Misurina;Brunico - Plan de Corones;Corvara - Alta Badia;Selva di Val Gardena;Alpe di Siusi;Canazei - Val di Fassa;Alba - Ciampac;Campitello - Col Rodella;Pozza di Fassa - Buffaure;Vigo di Fassa - Ciampedie;Carezza;Arabba;Marmolada - Malga Ciapela;Sesto - Tre Cime;Padola - Comelico;Predazzo - Latemar;Cavalese - Alpe Cermis;Passo Lavazè;San Martino di Castrozza;Passo Rolle;Rio Pusteria - Gitschberg;Moena - Alpe Lusia;Passo San Pellegrino - Falcade;Alleghe - Civetta`.split(";").forEach(n=>(TK[n]=TK[n]||{o:"",t:[]}).t.push(["Tessera a punti, 600 punti","50"]));
+Object.keys(TK).forEach(n=>{if(!R.some(r=>r.n==n))console.error("biglietti senza località",n)});
+function tickets(r){const k=TK[r.n],row=(l,p)=>`<li><span>${esc(l)}</span><b>${p=="?"?"alla cassa":eur(+p)}</b></li>`;
+if(r.p==null&&!k)return`<p><b>Biglietti:</b> non ho i prezzi di questa località${r.u?", li trovi sul sito ufficiale":""}.</p>`;
+return`<div class="tk"><h3>Biglietti adulto</h3><ul>${r.p==null?"":row("Giornaliero"+(r.pn?" "+r.pn:""),r.p)}${k?k.t.map(x=>row(x[0],x[1])).join(""):""}</ul>${k&&k.o?`<p>${esc(k.o)}.</p>`:""}${k&&k.t.some(x=>!/punti|^Giornaliero/.test(x[0]))?"":"<p>Non ho trovato prezzi per la mezza giornata: chiedi alla cassa o guarda il sito.</p>"}</div>`}
+// impianti: nome | impianti aperti/totali | piste aperte/totali | neve dichiarata cm | ? = da confermare, + = aperti ma senza numeri, - = chiusa | data del dato | zona, se il numero vale per tutto il comprensorio | sito da cui viene
+let LIFT_DATE="2026-12-28",liftDay="";
+function setLifts(date,rows){LIFT_DATE=date;liftDay=new Date(date+"T12:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"});R.forEach(r=>r.k=null);
+rows.forEach(l=>{const a=l.split("|"),t=R.find(x=>x.n==a[0]),f=x=>x?x.split("/").map(Number):null;if(t)t.k={cl:a[4]=="-",l:a[4]=="-"?[0,0]:f(a[1]),p:f(a[2]),s:a[3],q:a[4]=="?",op:a[4]=="+",d:a[5]||date,z:a[6]||"",f:a[7]||""};else console.error("bollettino senza località",a[0])})}
+setLifts("2026-12-28",[]);
+// un dato più vecchio di tre giorni e mezzo torna "da verificare"
+const sure=r=>r.k&&!r.k.q&&(Date.now()-new Date(r.k.d+"T12:00"))/864e5<=3.5;
+const $=i=>document.getElementById(i);
+const store={get(k){try{return JSON.parse(localStorage.getItem("sci_"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("sci_"+k,JSON.stringify(v))}catch(e){}}};
+// dal vecchio indirizzo arrivano preferiti e scelte salvate: si tengono solo se qui non c'è ancora nulla
+if(location.hash.startsWith("#dati=")){try{const o=JSON.parse(decodeURIComponent(location.hash.slice(6)));if(!Array.isArray(o.favs))delete o.favs;for(const k of["favs","view","max","all","where","tour"])if(o[k]!=null&&store.get(k)==null)store.set(k,o[k])}catch(e){}history.replaceState(null,"",location.pathname+location.search)}
+// la partenza è sempre vuota all'apertura
+let from=null,day=0,sort="dist",open=null,wxAt=null,errs={},busy={},tq=0;
+const PAST=3;
+const W=c=>c==null?["–","n.d.",9]:c==0?["☀️","Sereno",0]:c==1?["🌤️","Quasi sereno",1]:c==2?["⛅","Poco nuvoloso",2]:c==3?["☁️","Coperto",3]:c<50?["🌫️","Nebbia",5]:(c>=71&&c<=77)||c==85||c==86?["🌨️","Neve",4]:c>=95?["⛈️","Temporale",8]:["🌧️","Pioggia",7];
+const nf=x=>x.toLocaleString("it-IT",{maximumFractionDigits:x<10?1:0});
+const hm=s=>{const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")};
+const eur=x=>x.toLocaleString("it-IT",{minimumFractionDigits:x%1?2:0})+" €";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const D=(r,k)=>r.w&&r.w.daily[k]?r.w.daily[k][PAST+day]:null;
+// neve naturale a terra: oggi quella di adesso, dopo la stima del modello alle 6 del mattino
+const depthAt=(r,i)=>{if(!r.w)return null;const x=i==0?r.w.current.snow_depth:r.w.hourly.snow_depth[(PAST+i)*4+1];return x==null?null:x*100};
+const depth=r=>depthAt(r,day);
+const fell=(r,a,b)=>r.w?r.w.daily.snowfall_sum.slice(a,b+1).reduce((x,y)=>x+(y||0),0):null;
+// livelli: 0 si scia, 1 si può, 2 sconsigliato, 3 non si scia; il terzo valore conta solo il meteo
+function judge(r,i){
+if(!r.w)return["","",0];const d=r.w.daily,g=k=>d[k][PAST+i]||0,c=g("weather_code"),s=g("snowfall_sum"),p=g("rain_sum"),v=g("wind_speed_10m_max"),h=depthAt(r,i),X=[],add=(l,t)=>X.push([l,t]);
+if(c>=95)add(3,"temporali");
+if(p>=5)add(3,"pioggia");else if(p>=1)add(2,"un po' di pioggia");
+if(s>=20)add(3,"nevicata molto forte");else if(s>=10)add(2,"nevicata forte");else if(s>=2)add(1,"nevica");
+if(v>=70)add(3,"vento molto forte");else if(v>=50)add(2,"vento forte");else if(v>=35)add(1,"ventoso");
+if(c==45||c==48)add(1,"nebbia o foschia");
+const top=()=>Math.max(0,...X.map(x=>x[0])),wl=top(),few=h!=null&&h<40,no=h!=null&&h<5;
+if(!sure(r)){if(few)X.push([1,no?"niente neve fresca, solo artificiale se c'è":"poca neve fresca"]);const u=top();
+return[u,(u?NAMES[u]+X.filter(x=>x[0]==u).map(x=>x[1]).join(", "):"🟢 Neve fresca e tempo buono")+" (impianti da verificare)",wl]}
+const k=r.k.p||r.k.l||[1,1],q=k[0]/k[1];
+if(!k[0])X.unshift([3,"impianti chiusi"]);
+else{if(few)X.unshift([1,no?"niente neve fresca, solo artificiale":"poca neve fresca, piste con neve artificiale"]);
+if(q<.5)X.push([1,r.k.p?"aperte "+k.join("/")+" piste":"aperti "+k.join("/")+" impianti"])}
+const l=top();
+return[l,NAMES[l]+X.filter(x=>x[0]==l).map(x=>x[1]).join(", "),wl]}
+const NAMES=["🟢 Si scia: impianti aperti, neve fresca e tempo buono","🟡 Si può, non è il massimo: ","🟠 Sconsigliato: ","🔴 Non si scia: "];
+const secs=r=>r.t?r.t.s:r.d?r.d.s:null;
+const S={
+top:{l:"⭐ Condizioni top",v:r=>secs(r)==null?null:grade(r)*1e6+secs(r),big:r=>S.dist.big(r)},
+dist:{l:"Distanza",v:secs,big:r=>secs(r)==null?["–",from?"n.d.":"scegli partenza"]:[(r.d&&r.d.est?"~":"")+hm(secs(r)),r.t?"traffico ora":r.d.est?"stima":"in auto"]},
+lift:{l:"Impianti aperti",v:r=>sure(r)&&!r.k.op?-(r.k.p||r.k.l)[0]:null,big:r=>sure(r)&&r.k.op?["Sì","aperti, numeri n.d."]:sure(r)&&r.k.cl?["No","impianti chiusi"]:sure(r)?[(r.k.p||r.k.l).join("/"),r.k.p?"piste aperte":r.k.z?"impianti nel comprensorio":"impianti aperti"]:["–","da verificare"]},
+depth:{l:"Neve a terra",v:r=>depth(r)==null?null:-depth(r),big:r=>depth(r)==null?["–","n.d."]:[nf(depth(r))+" cm",day?"fresca, stima":"fresca, ora"]},
+fresh:{l:"Nevicate",v:r=>r.w?-fell(r,day,PAST+day):null,big:r=>r.w?[nf(fell(r,day,PAST+day))+" cm","caduti in 4 giorni"]:["–","n.d."]},
+wx:{l:"Meteo",v:r=>D(r,"weather_code")==null?null:judge(r,day)[2]*20+W(D(r,"weather_code"))[2]+Math.max(0,(D(r,"wind_speed_10m_max")||0)-30)/15,big:r=>{const w=W(D(r,"weather_code"));return[w[0],w[1]]}},
+cost:{l:"Prezzo giornaliero",v:r=>r.p,big:r=>r.p==null?["–","prezzo n.d."]:[eur(r.p),"prezzo giornaliero"+(r.pn?" "+r.pn:"")]}};
+function dayName(i,short){if(i==0)return"Oggi";if(i==1&&!short)return"Domani";const d=new Date();d.setDate(d.getDate()+i);return d.toLocaleDateString("it-IT",short?{weekday:"short"}:{weekday:"short",day:"numeric"})}
+let favs=new Set(store.get("favs")||[]),view=store.get("view")=="fav"?"fav":"";
+const HEART='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500S3.500 15.300 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.100-8.500 11.300-8.500 11.300Z"/></svg>';
+function tabs(){$("tabs").innerHTML=[["","Tutte"],["fav","Preferiti ("+favs.size+")"]].map(x=>`<button class="chip" data-v="${x[0]}" aria-pressed="${x[0]==view}">${x[1]}</button>`).join("")}
+function chips(){tabs();
+$("sorts").innerHTML=Object.keys(S).map(k=>`<button class="chip" data-s="${k}" aria-pressed="${k==sort}">${S[k].l}</button>`).join("");
+$("days").innerHTML=[0,1,2,3,4,5,6].map(i=>`<button class="chip" data-d="${i}" aria-pressed="${i==day}">${dayName(i)}</button>`).join("")}
+// condizioni top, solo con impianti aperti confermati e bel tempo: 0 almeno 40 cm di neve fresca, 1 almeno 20, 2 il resto; 9 non adatta
+const grade=r=>{if(!sure(r)||!isOpen(r)||!r.w)return 9;const j=judge(r,day),d=depth(r)||0;return j[2]>0||j[0]>1||D(r,"weather_code")>2?9:d>=40&&j[0]==0?0:d>=20?1:2};
+function render(){
+const q=$("find").value.trim().toLowerCase(),mx=+$("max").value>300?0:+$("max").value;
+const wh=$("where").value;
+const fv=view=="fav";
+let L=fv?R.filter(r=>favs.has(r.n)&&(r.n+" "+r.r).toLowerCase().includes(q)):R.filter(r=>(!wh||(wh=="it")==(r.c=="IT"))&&(r.n+" "+r.r).toLowerCase().includes(q)&&(!mx||!from||(secs(r)!=null&&secs(r)<=mx*60)));
+const key=sort=="dist"&&!from?"wx":sort,v=S[key].v,c=(a,b)=>a==null?(b==null?0:1):b==null?-1:a-b;
+const every=fv||$("all").checked||wh=="ex",tot=L.length;if(!every)L=L.filter(isOpen);const tp=key=="top"&&!fv;let gr=0;if(tp){const G=new Map(L.map(r=>[r,grade(r)]));gr=Math.min(9,...G.values());L=gr>2?[]:L.filter(r=>G.get(r)==gr)}const hid=tp?0:tot-L.length;
+L.sort((a,b)=>c(v(a),v(b))||c(secs(a),secs(b))||a.n.localeCompare(b.n));
+$("list").innerHTML=L.map(r=>{
+const j=judge(r,day),b=S[key].big(r),w=W(D(r,"weather_code")),f=[];
+if(key!="dist"&&key!="top"&&secs(r)!=null)f.push("🚗 "+hm(secs(r)));
+if((key=="dist"||key=="top")&&r.d)f.push(Math.round(r.d.m/1000)+" km");
+if(sure(r)){if(r.k.cl)f.push("🚠 impianti chiusi");else if(r.k.l)f.push("🚠 "+r.k.l.join("/")+" impianti"+(r.k.z?" nel comprensorio":""));if(r.k.p&&key!="lift")f.push("⛷️ "+r.k.p.join("/")+" piste")}
+if(key!="depth"&&depth(r)!=null)f.push("❄️ "+nf(depth(r))+" cm neve fresca");
+if(D(r,"snowfall_sum")>0)f.push("+"+nf(D(r,"snowfall_sum"))+" cm in giornata");
+if(r.w)f.push((key!="wx"?w[0]+" ":"")+Math.round(D(r,"temperature_2m_min"))+"° / "+Math.round(D(r,"temperature_2m_max"))+"°");
+if(key!="cost"&&r.p!=null)f.push("🎟️ "+eur(r.p)+" giornaliero"+(r.pn?" "+r.pn:""));
+return`<li class="l${j[0]}"><button class="top" data-n="${esc(r.n)}" aria-expanded="${open==r.n}"><span class="big">${b[0]}<small>${b[1]}</small></span><span><span class="name">${esc(r.n)}</span><br><span class="reg">${esc(r.r)}<br>⛰️ ${r.lo_}–${r.hi} m</span><span class="facts">${f.map(x=>`<span>${x}</span>`).join("")}</span>${r.z||/^prob/.test(road(r,day))?`<span class="tag">🚧 ${esc(r.z||road(r,day))}</span>`:""}${j[1]?`<span class="why">${j[1]}</span>`:""}</span></button><button class="fav" data-f="${esc(r.n)}" aria-pressed="${favs.has(r.n)}" aria-label="${favs.has(r.n)?"Togli dai":"Aggiungi ai"} preferiti: ${esc(r.n)}">${HEART}</button>${open==r.n?det(r):""}</li>`}).join("");
+const m=[];let er=false;
+if(fv&&!favs.size)m.push("Non hai ancora preferiti: torna su Tutte e tocca il cuore di una località.");
+if(!from)m.push("Scrivi da dove parti o usa il GPS per vedere le più vicine."+(sort=="dist"?" Intanto le trovi dal meteo migliore.":""));
+if(busy.wx)m.push("Scarico il meteo…");if(busy.rt)m.push("Calcolo i tempi in auto…");
+Object.values(errs).filter(Boolean).forEach(e=>{m.push(e);er=true});
+if(tp&&!busy.wx&&wxAt)m.push(!L.length?"Nessun posto con bel tempo e impianti aperti confermati "+dayName(day).toLowerCase()+": prova un altro giorno o più tempo in auto.":L.length+(L.length>1?" posti":" posto")+[" al top: impianti aperti, bel tempo e almeno 40 cm di neve fresca."," tra i migliori: bel tempo e 20-40 cm di neve fresca. Nessuno arriva a 40."," con bel tempo e impianti aperti, ma poca neve fresca: nessuno arriva a 20 cm."][gr]);
+if(!m.length)m.push(L.length?L.length+(fv?" preferiti da ":every?" località da ":" località da ")+from.n+(hid?" ("+hid+" nascoste, chiuse o all'estero)":"")+(wh=="ex"&&!fv?". All'estero non ho dati sugli impianti: verifica prima di partire":"")+". Meteo delle "+new Date(wxAt||Date.now()).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".":(hid?"Nessuna località così, ma "+hid+" sono chiuse o all'estero: metti la spunta per vederle.":"Nessuna località così. Allarga il tempo in auto o cambia ricerca."));
+$("msg").textContent=m.join(" ");$("range").hidden=$("where").hidden=$("all").parentNode.hidden=fv;$("msg").className=er?"err":""}
+const T=(r,z)=>Math.round(D(r,"temperature_2m_max")+(r.el-z)*.0065)||0;
+// stato della strada vicino agli impianti, stimato da neve, pioggia e minima alla quota più bassa
+function road(r,i){if(!r.w)return"";const d=r.w.daily,g=(k,n)=>d[k][PAST+i+n]||0,s=g("snowfall_sum",0),t=g("temperature_2m_min",0)+(r.el-r.lo_)*.0065;
+const wet=g("rain_sum",0)+g("rain_sum",-1)>=1||g("snowfall_sum",-1)>=1;
+return s>=5&&t<=2?"probabile neve in strada":s>=1&&t<=2?"possibile neve in strada":wet&&t<=0?"possibile ghiaccio in strada":""}
+function det(r){
+let h='<div class="det">';
+if(r.w){const d=r.w.daily;
+h+='<div class="days">'+[0,1,2,3,4,5,6].map(i=>`<div class="l${judge(r,i)[0]}"><b>${dayName(i,1)}</b><i>${W(d.weather_code[PAST+i])[0]}</i>${Math.round(d.temperature_2m_max[PAST+i])}°<br>${d.snowfall_sum[PAST+i]>0?nf(d.snowfall_sum[PAST+i])+" cm":"–"}</div>`).join("")+"</div>"}
+h+=tickets(r);
+if(r.w){const dn=dayName(day).toLowerCase(),d0=depthAt(r,0),d1=depth(r);
+if(r.k&&r.k.op)h+="<p>Impianti aperti, ma non ho il numero esatto.</p>";
+else if(r.k&&r.k.cl)h+=`<p><b>Impianti chiusi</b> secondo ${r.k.f?`<a href="https://${esc(r.k.f)}" target="_blank" rel="noopener">il sito della località</a>`:"la località"}, dato del ${new Date(r.k.d+"T12:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"})}.</p>`;
+else if(r.k)h+=`<p><b>Impianti${r.k.z?" del comprensorio "+esc(r.k.z):""}, dato del ${new Date(r.k.d+"T12:00").toLocaleDateString("it-IT",{day:"numeric",month:"long"})}:</b> ${[r.k.l&&r.k.l.join("/")+" impianti",r.k.p&&r.k.p.join("/")+" piste"].filter(Boolean).join(", ")} aperti${r.k.s?", neve sulle piste "+r.k.s+" cm":""}${sure(r)?"":". È un dato vecchio, da verificare"}.${r.k.f?` Fonte: <a href="https://${esc(r.k.f)}" target="_blank" rel="noopener">${esc(r.k.f.split("/")[0])}</a>.`:""}${r.k.z?" Controlla lì che sia aperto anche il settore che ti interessa.":""}</p>`;
+else h+=`<p><b>Impianti aperti:</b> ${r.u?`<a href="${esc(r.u)}" target="_blank" rel="noopener">controlla sul sito ufficiale</a>`:"controlla con la località"} prima di partire.</p>`;
+if(r.z)h+=`<p><b>Avviso strada del ${liftDay}:</b> ${esc(r.z)}. Verifica prima di partire.</p>`;
+h+=`<p><b>Strada (stima):</b> ${road(r,day)?road(r,day)+". Gomme invernali o catene a bordo":"nessun problema previsto dal meteo"}.</p>`;
+h+=`<p><b>Neve fresca:</b> ${nf(fell(r,0,PAST-1))} cm caduti nei 3 giorni scorsi`+(day?`, ${nf(fell(r,PAST,PAST+day-1))} cm previsti da oggi fino al giorno prima di ${dn}. A terra: ${nf(d0)} cm ora, circa ${nf(d1)} cm ${dn} mattina.`:`. A terra ora: circa ${nf(d0)} cm.`)+`</p><p>Vento massimo ${dn}: ${Math.round(D(r,"wind_speed_10m_max"))} km/h.</p><p>Massima stimata ${dn}: ${T(r,r.lo_)}° a ${r.lo_} m, ${T(r,r.hi)}° a ${r.hi} m.</p>`}
+if(r.t)h+=`<p>Ritardo per traffico adesso: ${r.t.delay<60?"nessuno":hm(r.t.delay)}.</p>`;
+const q=x=>"https://www.google.com/search?q="+encodeURIComponent(x+" "+r.n),L=(u,t,n,c)=>`<a class="${c||""}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}" title="${n}">${t}</a>`;
+const ap=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent),to=r.la+","+r.lo;
+return h+'<div class="links">'+L(ap?"https://maps.apple.com/?dirflg=d&daddr="+to:"https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination="+to,I.map,"Apri nelle mappe","main")+L(r.u||q("sito ufficiale sci"),I.info,r.u?"Sito ufficiale":"Cerca il sito ufficiale")+L(q("bollettino neve impianti aperti"),I.snow,"Bollettino neve")+L(q("webcam live piste sci"),I.cam,"Webcam")+"</div></div>"}
+const svg=d=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={map:svg('<path d="M8.5 19.5 3 21V7l4-1.2M8.5 19.5l7 1.5M8.5 19.5v-5M15.5 21l5.5-2V9l-1.5.5M15.5 21v-4"/><path d="M13 14.5S8.5 10.6 8.5 7a4.5 4.5 0 0 1 9 0c0 3.600-4.500 7.500-4.500 7.500Z"/><circle cx="13" cy="7" r="1.400"/>'),
+info:svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600v.1"/>'),
+cam:svg('<rect x="2.500" y="6" width="13" height="12" rx="2.500"/><path d="m15.500 10.500 6-3.500v10l-6-3.500"/>'),
+snow:svg('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.800 4.600 12 6.800l2.200-2.200M9.800 19.400 12 17.200l2.200 2.200"/>')};
+async function J(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const wxURL=R=>"https://api.open-meteo.com/v1/forecast?latitude="+R.map(r=>r.la)+"&longitude="+R.map(r=>r.lo)+"&elevation="+R.map(r=>r.el)+"&current=snow_depth&hourly=snow_depth&temporal_resolution=hourly_6&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,rain_sum,wind_speed_10m_max&timezone=Europe%2FRome&forecast_days=7&past_days="+PAST;
+// scarica il meteo solo delle località che servono, riprova se un blocco fallisce e tiene quello che è arrivato
+// in elenco: tutte le italiane tranne quelle chiuse di sicuro
+const isOpen=r=>sure(r)?!!(r.k.op||(r.k.p||r.k.l)[0]>0):r.c=="IT";
+let wxBusy=false,wxTry=0;
+function wxClean(){const c=store.get("wx6"),d=new Date().toDateString();if(c&&c.day==d&&Date.now()-c.at<18e5){R.forEach(r=>{if(!r.w&&c.m[r.n])r.w=c.m[r.n]});wxAt=c.at}}
+async function weather(){
+if(wxBusy)return;wxClean();
+const wh=$("where").value,need=R.filter(r=>!r.w&&(isOpen(r)||favs.has(r.n)||($("all").checked&&(!wh||(wh=="it")==(r.c=="IT")))||(wh=="ex"&&r.c!="IT")));
+if(!need.length){errs.wx="";return render()}
+wxBusy=true;busy.wx=1;errs.wx="";render();let bad=0;
+for(let i=0;i<need.length;i+=60){const B=need.slice(i,i+60);let ok=false;
+for(let t=0;t<3&&!ok;t++){try{let w=await J(wxURL(B));if(!Array.isArray(w))w=[w];B.forEach((r,k)=>r.w={current:w[k].current,daily:w[k].daily,hourly:{snow_depth:w[k].hourly.snow_depth}});ok=true}catch(e){if(t<2)await new Promise(z=>setTimeout(z,1500*(t+1)))}}
+if(ok){if(!wxAt)wxAt=Date.now();render()}else bad+=B.length}
+const m={};R.forEach(r=>{if(r.w)m[r.n]=r.w});if(wxAt)store.set("wx6",{at:wxAt,day:new Date().toDateString(),m});
+wxBusy=false;busy.wx=0;
+if(bad){errs.wx="Il meteo di "+bad+" località non si è caricato."+(wxTry<3?" Riprovo tra poco.":" Ricarica la pagina tra qualche minuto.");if(wxTry++<3)setTimeout(weather,20000)}
+render()}
+function crow(a,b){const k=Math.PI/180,x=Math.sin((b.la-a.la)*k/2)**2+Math.cos(a.la*k)*Math.cos(b.la*k)*Math.sin((b.lo-a.lo)*k/2)**2;return 12742e3*Math.asin(Math.sqrt(x))}
+async function routes(){
+const id=++tq;if(!from)return render();
+const guess=r=>{const m=crow(from,r)*1.4;return{s:m/18,m,est:1}};R.forEach(r=>{r.t=null;r.d=guess(r)});showMax();busy.rt=1;errs.rt=errs.tt="";render();
+const ds=[];let miss=0;
+for(let i=0;i<R.length;i+=90){const B=R.slice(i,i+90);
+try{const j=await J("https://router.project-osrm.org/table/v1/driving/"+[from,...B].map(p=>p.lo+","+p.la).join(";")+"?sources=0&annotations=duration,distance&skip_waypoints=true");
+B.forEach((r,k)=>ds.push(j.durations[0][k+1]==null?null:{s:j.durations[0][k+1],m:j.distances[0][k+1]}))}
+catch(e){miss=1;B.forEach(r=>ds.push(guess(r)))}
+if(id!=tq)return;B.forEach((r,k)=>r.d=ds[i+k]);render()}
+if(miss)errs.rt="Alcuni tempi in auto sono stimati: il servizio strade non risponde.";
+if(id!=tq)return;
+R.forEach((r,i)=>r.d=ds[i]);busy.rt=0;render();
+}
+function setFrom(p){from=p;$("q").value=p.n;$("sugg").innerHTML="";errs.gps=errs.geo="";routes()}
+// suggerimenti: elenco di comuni e frazioni in luoghi.json, più la ricerca online per l'estero e i posti piccoli
+const PR={"Torino":"TO","Vercelli":"VC","Novara":"NO","Cuneo":"CN","Asti":"AT","Alessandria":"AL","Biella":"BI","Verbano-Cusio-Ossola":"VB","Valle d'Aosta/Vallée d'Aoste":"AO","Varese":"VA","Como":"CO","Sondrio":"SO","Milano":"MI","Bergamo":"BG","Brescia":"BS","Pavia":"PV","Cremona":"CR","Mantova":"MN","Lecco":"LC","Lodi":"LO","Monza e della Brianza":"MB","Bolzano/Bozen":"BZ","Trento":"TN","Verona":"VR","Vicenza":"VI","Belluno":"BL","Treviso":"TV","Venezia":"VE","Padova":"PD","Rovigo":"RO","Udine":"UD","Gorizia":"GO","Trieste":"TS","Pordenone":"PN","Imperia":"IM","Savona":"SV","Genova":"GE","La Spezia":"SP","Piacenza":"PC","Parma":"PR","Reggio nell'Emilia":"RE","Modena":"MO","Bologna":"BO","Ferrara":"FE","Ravenna":"RA","Forlì-Cesena":"FC","Rimini":"RN","Massa-Carrara":"MS","Lucca":"LU","Pistoia":"PT","Firenze":"FI","Livorno":"LI","Pisa":"PI","Arezzo":"AR","Siena":"SI","Grosseto":"GR","Prato":"PO","Perugia":"PG","Terni":"TR","Pesaro e Urbino":"PU","Ancona":"AN","Macerata":"MC","Ascoli Piceno":"AP","Fermo":"FM","Viterbo":"VT","Rieti":"RI","Roma":"RM","Latina":"LT","Frosinone":"FR","L'Aquila":"AQ","Teramo":"TE","Pescara":"PE","Chieti":"CH","Campobasso":"CB","Isernia":"IS","Caserta":"CE","Benevento":"BN","Napoli":"NA","Avellino":"AV","Salerno":"SA","Foggia":"FG","Bari":"BA","Taranto":"TA","Brindisi":"BR","Lecce":"LE","Barletta-Andria-Trani":"BT","Potenza":"PZ","Matera":"MT","Cosenza":"CS","Catanzaro":"CZ","Reggio Calabria":"RC","Crotone":"KR","Vibo Valentia":"VV","Trapani":"TP","Palermo":"PA","Messina":"ME","Agrigento":"AG","Caltanissetta":"CL","Enna":"EN","Catania":"CT","Ragusa":"RG","Siracusa":"SR","Sassari":"SS","Nuoro":"NU","Cagliari":"CA","Oristano":"OR","Sud Sardegna":"SU"};
+let found=[],places=null,sel=-1,tm,asked=0;
+const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const loadPlaces=()=>places||(places=location.protocol.startsWith("http")?fetch("luoghi.json").then(x=>{if(!x.ok)throw 0;return x.json()}).then(j=>j.map(x=>{const a=x.split("|");return{n:a[0],k:norm(a[0]),s:a[1],la:+a[2],lo:+a[3],p:+a[4],c:a[5]}})).catch(()=>{places=null;return[]}):Promise.resolve([]));
+function rank(P,q){const b=from||{la:45.6,lo:11.9},seen=[];
+return P.map(x=>{const i=x.k.startsWith(q)?0:(" "+x.k).includes(" "+q)?1:-1;return i<0?null:{x,v:(x.k==q?-3:0)+i*3+Math.min(crow(b,x)/1e5,6)-Math.log10(x.p+10)}}).filter(Boolean).sort((a,b)=>a.v-b.v)
+.filter(o=>seen.some(y=>y.k==o.x.k&&(crow(y,o.x)<6e3||(y.c&&y.c==o.x.c)))?false:seen.push(o.x)).slice(0,8).map(({x})=>({n:x.n,sub:x.c&&norm(x.c)!=x.k?"frazione di "+x.c+(x.s?" ("+x.s+")":""):x.s?"("+x.s+")":"",la:x.la,lo:x.lo}))}
+function suggest(){$("sugg").innerHTML=found.map((x,i)=>`<button type="button" role="option" id="sg${i}" data-i="${i}" aria-selected="${i==sel}">${esc(x.n)} <span>${esc(x.sub)}</span></button>`).join("");
+$("q").setAttribute("aria-expanded",!!found.length);sel>=0?$("q").setAttribute("aria-activedescendant","sg"+sel):$("q").removeAttribute("aria-activedescendant")}
+async function geo(){const id=++asked,raw=$("q").value.trim(),q=norm(raw);sel=-1;clearTimeout(tm);errs.geo="";
+if(q.length<2){found=[];return suggest()}
+const P=await loadPlaces();if(id!=asked)return;
+found=rank(P,q);suggest();
+if(q.length<3)return;
+await new Promise(z=>{tm=setTimeout(z,250)});if(id!=asked)return;
+try{const j=await J("https://geocoding-api.open-meteo.com/v1/search?count=20&language=it&name="+encodeURIComponent(raw));if(id!=asked)return;
+const web=(j.results||[]).filter(x=>/^PPL/.test(x.feature_code)).map(x=>{const it=x.country_code=="IT",pr=it?PR[(x.admin2||"").replace(/^(Provincia (di|del|della|dell')|Città metropolitana di|Libero consorzio comunale di)\s*/,"")]||"":[x.admin1,x.country].filter(Boolean).join(", ");
+return{n:x.name,k:norm(x.name),s:pr,c:it?(x.admin3||"").replace(/^Comune di /,""):"",la:x.latitude,lo:x.longitude,p:x.population||0}});
+const keep=sel>=0?found[sel]:null;found=rank(P.concat(web),q);sel=keep?found.findIndex(y=>y.la==keep.la&&y.lo==keep.lo):-1;suggest();if(!found.length)errs.geo="Non trovo questo posto. Prova con il comune."}
+catch(e){if(!found.length)errs.geo="Ricerca del luogo non riuscita: controlla la connessione."}
+render()}
+// nome del comune o della frazione più vicina al GPS, cercato nell'elenco locale; oltre 15 km (estero) resta generico
+async function placeName(me){let b=null,m=15e3;(await loadPlaces()).forEach(x=>{const d=crow(me,x);if(d<m){m=d;b=x}});
+return b?b.n+(b.c&&norm(b.c)!=b.k?", "+b.c:"")+(b.s?" ("+b.s+")":""):"La tua posizione"}
+function pick(i){const x=found[i];if(!x)return;asked++;clearTimeout(tm);found=[];sel=-1;setFrom({n:x.n,la:x.la,lo:x.lo});suggest();$("q").blur()}
+$("q").oninput=geo;
+$("q").onfocus=()=>{loadPlaces();$("q").select()};
+$("q").onblur=()=>setTimeout(()=>{if(document.activeElement&&$("sugg").contains(document.activeElement))return;asked++;found=[];suggest();if(from)$("q").value=from.n},200);
+$("q").onkeydown=e=>{if(!found.length)return;if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();sel=(sel+(e.key=="ArrowDown"?1:found.length))%found.length;if(sel<0)sel=found.length-1;suggest()}else if(e.key=="Escape"){found=[];suggest()}};
+$("f").onsubmit=async e=>{e.preventDefault();if(!found.length)await geo();pick(sel>=0?sel:0)};
+$("sugg").onmousedown=e=>e.preventDefault();
+$("sugg").onclick=e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)};
+$("gps").onclick=()=>{const no=()=>{errs.gps="Posizione non disponibile: consenti il GPS al browser o scrivi il comune.";$("gps").textContent="Usa GPS";render()};
+if(!navigator.geolocation)return no();$("gps").textContent="Cerco…";
+const id=++asked;navigator.geolocation.getCurrentPosition(async p=>{const me={la:+p.coords.latitude.toFixed(2),lo:+p.coords.longitude.toFixed(2)},n=await placeName(me);$("gps").textContent="Usa GPS";if(id==asked)setFrom({n,...me})},no,{timeout:15000,maximumAge:3e5})};
+$("sorts").onclick=e=>{const b=e.target.closest("button");if(b){sort=b.dataset.s;chips();render()}};
+$("days").onclick=e=>{const b=e.target.closest("button");if(b){const x=$("days").scrollLeft;day=+b.dataset.d;chips();$("days").scrollLeft=x;render()}};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;store.set("view",view);tabs();render()}};
+$("list").onclick=e=>{const f=e.target.closest(".fav");if(f){const n=f.dataset.f;favs.has(n)?favs.delete(n):favs.add(n);store.set("favs",[...favs]);tabs();render();return}
+const b=e.target.closest(".top");if(b){open=open==b.dataset.n?null:b.dataset.n;render()}};
+const showMax=()=>{const v=+$("max").value,t=!from?"Scegli la partenza":v>300?"Tutte le località":"Entro "+hm(v*60);$("maxv").textContent=t;$("max").disabled=!from;$("max").setAttribute("aria-valuetext",t)};
+$("max").value=store.get("max")||310;showMax();
+$("max").oninput=()=>{showMax();store.set("max",+$("max").value);render()};
+$("find").oninput=render;
+$("all").checked=!!store.get("all");$("all").onchange=()=>{store.set("all",$("all").checked);render();weather()};
+$("where").value=store.get("where")||"";$("where").onchange=()=>{store.set("where",$("where").value);render();weather()};
+chips();weather();routes();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wxAt&&!wxBusy&&Date.now()-wxAt>18e5){R.forEach(r=>r.w=null);wxAt=null;wxTry=0;weather()}});
+// neve e fuochi su tutta la pagina, dietro alle schede, e larghezza della testata per Babbo Natale e Befana
+const boom=(x,y,z,c,t)=>`<svg class="boom" viewBox="-50 -50 100 100" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:-${t}s">`+Array.from({length:14},(_,i)=>{const a=i*Math.PI/7,p=r=>(Math.cos(a)*r).toFixed(1)+" "+(Math.sin(a)*r).toFixed(1);return`<path stroke="${c[0]}" stroke-width="2.200" d="M${p(20)}L${p(40)}"/><path stroke="${c[1]}" stroke-width="4" d="M${p(46)}h.01M${p(12)}h.01"/>`}).join("")+"</svg>";
+if(FESTA){$("auguri").textContent={capodanno:"Buon 2027!",befana:"Arriva la Befana!"}[FESTA]||"Buone feste!";const h=document.querySelector("header"),w=()=>h.style.setProperty("--w",h.offsetWidth+"px");w();addEventListener("resize",w);
+document.body.insertAdjacentHTML("afterbegin",'<div id="snow" aria-hidden="true">'+Array.from({length:42},(_,i)=>{const z=3+i*7%5;return`<i style="left:${(i*37+5)%100}%;width:${z}px;height:${z}px;opacity:${.4+i%4*.15};animation-duration:${8+i*5%9}s;animation-delay:-${i*1.9%17}s"></i>`}).join("")+(FESTA=="capodanno"?[[78,13,150,["#ffd24a","#fff3c4"],0],[22,20,120,["#ff6b6b","#ffd24a"],1.5],[55,9,100,["#6cc4ff","#fff"],2.9],[88,42,130,["#7fe0a0","#fff"],.8],[10,55,140,["#ffd24a","#ff8a5c"],2.2],[60,66,150,["#e59bff","#fff"],3.7],[30,86,120,["#6cc4ff","#ffd24a"],.4]].map(x=>boom(...x)).join(""):"")+"</div>")}
+// guida rapida: compare da sola solo la prima volta, poi dal pulsante ? in alto
+const TOUR=[["#f","Scegli da dove parti","Scrivi il tuo paese oppure tocca Usa GPS: lo trova da solo."],
+["#sorts","Scegli come ordinare","Condizioni top ti mostra i posti più belli vicino a te: aperti, col sole e più neve fresca. Oppure ordina per distanza, neve, meteo o prezzo."],
+["#range","Scegli quanto guidare","Sposta il cursore: restano solo le località entro quel tempo in auto."],
+["#list>li","Tocca una località","Si apre con meteo dei prossimi giorni, prezzi dei biglietti, mappa e webcam. Col cuore la salvi nei preferiti."]];
+let steps=[],step=0;
+const shown=q=>{const e=document.querySelector(q);return e&&e.getClientRects().length?e:null};
+function place(){if(!$("tour").open)return;const e=shown(steps[step][0]);if(e){
+const b=e.getBoundingClientRect(),h=$("hole").style,H=innerHeight,t=$("tip").offsetHeight,top=Math.max(b.top-6,4),bot=Math.min(b.bottom+6,H-t-28);
+h.left=Math.max(b.left-6,4)+"px";h.width=Math.min(b.width+12,document.documentElement.clientWidth-8)+"px";h.top=top+"px";h.height=Math.max(bot-top,0)+"px";$("tip").style.top=bot+14+"px"}
+requestAnimationFrame(place)}
+function go(i){step=i;const x=steps[i];$("tt").textContent=x[1];$("tx").textContent=x[2];$("tn").textContent=(i+1)+" di "+steps.length;$("next").textContent=i==steps.length-1?"Inizia":"Avanti";$("skip").style.visibility=i==steps.length-1?"hidden":"";
+scrollTo(0,Math.max(0,shown(x[0]).getBoundingClientRect().top+scrollY-24))}
+function tour(){steps=TOUR.filter(x=>shown(x[0]));if(!steps.length||!$("tour").showModal)return;$("tour").showModal();go(0);place()}
+$("next").onclick=()=>step<steps.length-1?go(step+1):$("tour").close();
+$("skip").onclick=()=>$("tour").close();
+$("tour").onclose=()=>{store.set("tour",1);scrollTo(0,0)};
+$("help").onclick=tour;
+if(!store.get("tour"))tour();
+// sul sito online la lista degli impianti arriva da impianti.json, aggiornato ogni giorno
+if(location.protocol.startsWith("http"))fetch("impianti.json?"+Date.now()).then(x=>{if(!x.ok)throw 0;return x.json()}).then(j=>{if(j.data>=LIFT_DATE&&j.righe.length>5){setLifts(j.data,j.righe);R.forEach(r=>r.z=(j.strade||{})[r.n]||"");render();weather()}}).catch(()=>{});
+</script>
+<!-- contatore delle visite, anonimo e senza cookie -->
+<script data-goatcounter="https://skiclubfrattecentro.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
