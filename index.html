@@ -40,13 +40,13 @@ input{width:100%}
 .wrap{flex-wrap:wrap}
 .chip{flex:none;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 14px}
 .chip[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel);font-weight:600}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two{display:grid}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .tabs .chip{min-height:48px}
 #more{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#more[hidden]{display:none}#more button{flex:1 1 150px;min-height:48px}
 li{position:relative}
 [hidden]{display:none!important}
-.two:has(#where[hidden]){grid-template-columns:1fr;margin-top:16px}
+#range[hidden]~.two{margin-top:16px}
 .name{display:inline-block;padding-right:40px}
 .fav{position:absolute;top:4px;right:4px;width:48px;height:48px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
 .fav[aria-pressed=true]{color:#d0214a}
@@ -172,9 +172,8 @@ if(FESTA){document.documentElement.classList.add("feste",FESTA)}
 <input type="range" id="max" min="30" max="310" step="10" value="310">
 <div class="ends"><span>30 min</span><span>Tutte</span></div>
 </div>
-<div class="two"><select id="where" aria-label="Italia o estero"><option value="">Italia ed estero</option><option value="it">Solo Italia</option><option value="ex">Solo estero</option></select>
-<input id="find" aria-label="Cerca località" placeholder="Cerca località"></div>
-<label class="chk"><input type="checkbox" id="all"><span>Mostra anche impianti chiusi ed estero</span></label>
+<div class="two"><input id="find" aria-label="Cerca località" placeholder="Cerca località"></div>
+<label class="chk"><input type="checkbox" id="all"><span>Mostra anche impianti chiusi</span></label>
 <div id="msg" role="status"></div>
 <div class="key"><span style="--c:var(--ok)">Si scia</span><span style="--c:var(--warn)">Si può</span><span style="--c:var(--or)">Sconsigliato</span><span style="--c:var(--bad)">Non si scia</span></div>
 <ol id="list"></ol>
@@ -192,7 +191,7 @@ if(FESTA){document.documentElement.classList.add("feste",FESTA)}
 <p><b>Condizioni top.</b> Dal più vicino a dove parti, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Mostra quelli con almeno 40 cm di neve fresca; se non ce ne sono, quelli con almeno 20 cm, poi gli altri.</p>
 <p><b>Colori.</b> Conta sempre il problema più grave.<br>Verde: impianti aperti, almeno 40 cm di neve fresca e tempo buono.<br>Giallo: impianti aperti ma meno di 40 cm di neve fresca (quindi probabile neve artificiale) o meno di metà delle piste aperte; oppure nebbia, nevicata da 2 cm, vento da 35 km/h.<br>Arancione: pioggia da 1 mm, nevicata da 10 cm o vento da 50 km/h.<br>Rosso: impianti chiusi, pioggia da 5 mm, nevicata da 20 cm, vento da 70 km/h o temporali.<br>Dove leggi "impianti da verificare" il colore dipende solo da neve fresca e meteo: controlla sul sito della località che sia aperta.</p>
 <p>Tempi in auto: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, dati © OpenStreetMap.</p>
-<p>Località, posizioni e siti: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, tramite OpenSkiMap e OpenSkiStats (licenza ODbL), con alcune aggiunte a mano. All'estero ci sono le stazioni principali entro circa 45 km da quelle italiane, per ora senza prezzi e impianti aperti.</p>
+<p>Località, posizioni e siti: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, tramite OpenSkiMap e OpenSkiStats (licenza ODbL), con alcune aggiunte a mano.</p>
 <p>Quote: punto più basso e più alto delle piste o degli impianti, arrotondati e indicativi. La temperatura a valle e in cima è stimata con 6,5° in meno ogni 1000 m.</p>
 <p>Skipass: giornaliero adulto di alta stagione, solo per le località di cui abbiamo letto anche il listino, il 27 dicembre 2026. Fa sempre fede il prezzo pubblicato dalla località.</p>
 <p>Mezza giornata, ore e punti: prezzi adulto di alta stagione 2026/27, letti il 27 dicembre 2026. Dove c'è scritto "alla cassa" il biglietto esiste ma il prezzo non è pubblicato in modo leggibile. In bassa stagione di solito si spende meno; online i prezzi possono cambiare ogni giorno.</p>
@@ -621,7 +620,7 @@ See|Tirolo, Austria|47.078|10.471|1037-2571|||https://www.bergbahn.com/|AT
 Valberg|Alpi Marittime, Francia|44.092|6.981|1414-2025|||https://www.valberg.com|FR
 Saas Fee|Vallese, Svizzera|46.094|7.923|1780-3556|||https://www.saas-fee.ch/|CH
 Zermatt|Vallese, Svizzera|46.022|7.748|1559-3872|||https://www.matterhornparadise.ch|CH
-Ghiacciaio di Hintertux|Tirolo, Austria|47.102|11.669|1485-3245|||https://www.hintertuxergletscher.at|AT`.split("\n").map(s=>{const a=s.split("|");return{n:a[0],r:a[1],la:+a[2],lo:+a[3],lo_:+a[4].split("-")[0],hi:+a[4].split("-")[1],el:Math.round(a[4].split("-").reduce((x,y)=>+x+ +y,0)/100)*50,p:a[5]?+a[5]:null,pn:a[6]||"",u:a[7]||"",c:a[8]}});
+Ghiacciaio di Hintertux|Tirolo, Austria|47.102|11.669|1485-3245|||https://www.hintertuxergletscher.at|AT`.split("\n").map(s=>{const a=s.split("|");return{n:a[0],r:a[1],la:+a[2],lo:+a[3],lo_:+a[4].split("-")[0],hi:+a[4].split("-")[1],el:Math.round(a[4].split("-").reduce((x,y)=>+x+ +y,0)/100)*50,p:a[5]?+a[5]:null,pn:a[6]||"",u:a[7]||"",c:a[8]}}).filter(r=>r.c=="IT"); // per ora solo Italia: le località estere restano nell'elenco qui sopra ma non si mostrano
 // altri biglietti adulto: località;località | nota | biglietto=prezzo;… ("?" = si vende ma non ho il prezzo). Alta stagione 2026/27 dai listini ufficiali
 const TK={};`Passo Brocon||Mattutino, fino alle 13=37;Pomeridiano, dalle 12=37;2 ore=28;3 ore=33;9 punti=21;18 punti=28;30 punti=38;Notturno, mercoledì e venerdì=20
 Folgaria;Lavarone;Tonezza - Fiorentini||4 ore=54;Giornaliero feriale in bassa stagione=57
@@ -695,7 +694,7 @@ const sure=r=>r.k&&!r.k.q&&(Date.now()-new Date(r.k.d+"T12:00"))/864e5<=3.5;
 const $=i=>document.getElementById(i);
 const store={get(k){try{return JSON.parse(localStorage.getItem("sci_"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("sci_"+k,JSON.stringify(v))}catch(e){}}};
 // dal vecchio indirizzo arrivano preferiti e scelte salvate: si tengono solo se qui non c'è ancora nulla
-if(location.hash.startsWith("#dati=")){try{const o=JSON.parse(decodeURIComponent(location.hash.slice(6)));if(!Array.isArray(o.favs))delete o.favs;for(const k of["favs","view","max","all","where","tour"])if(o[k]!=null&&store.get(k)==null)store.set(k,o[k])}catch(e){}history.replaceState(null,"",location.pathname+location.search)}
+if(location.hash.startsWith("#dati=")){try{const o=JSON.parse(decodeURIComponent(location.hash.slice(6)));if(!Array.isArray(o.favs))delete o.favs;for(const k of["favs","view","max","all","tour"])if(o[k]!=null&&store.get(k)==null)store.set(k,o[k])}catch(e){}history.replaceState(null,"",location.pathname+location.search)}
 // la partenza è sempre vuota all'apertura
 let from=null,day=0,sort="dist",open=null,wxAt=null,errs={},busy={},tq=0;
 const PAST=3;
@@ -737,7 +736,7 @@ fresh:{l:"Nevicate",v:r=>r.w?-fell(r,day,PAST+day):null,big:r=>r.w?[nf(fell(r,da
 wx:{l:"Meteo",v:r=>D(r,"weather_code")==null?null:judge(r,day)[2]*20+W(D(r,"weather_code"))[2]+Math.max(0,(D(r,"wind_speed_10m_max")||0)-30)/15,big:r=>{const w=W(D(r,"weather_code"));return[w[0],w[1]]}},
 cost:{l:"Prezzo giornaliero",v:r=>r.p,big:r=>r.p==null?["–","prezzo n.d."]:[eur(r.p),"prezzo giornaliero"+(r.pn?" "+r.pn:"")]}};
 function dayName(i,short){if(i==0)return"Oggi";if(i==1&&!short)return"Domani";const d=new Date();d.setDate(d.getDate()+i);return d.toLocaleDateString("it-IT",short?{weekday:"short"}:{weekday:"short",day:"numeric"})}
-let favs=new Set(store.get("favs")||[]),view=store.get("view")=="fav"?"fav":"";
+let favs=new Set((store.get("favs")||[]).filter(n=>R.some(r=>r.n==n))),view=store.get("view")=="fav"?"fav":"";
 const HEART='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500S3.500 15.300 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.100-8.500 11.300-8.500 11.300Z"/></svg>';
 function tabs(){$("tabs").innerHTML=[["","Tutte"],["fav","Preferiti ("+favs.size+")"]].map(x=>`<button class="chip" data-v="${x[0]}" aria-pressed="${x[0]==view}">${x[1]}</button>`).join("")}
 function chips(){tabs();
@@ -749,13 +748,12 @@ const grade=r=>{if(!sure(r)||!isOpen(r)||!r.w)return 9;const j=judge(r,day),d=de
 const STEP=15;let lim=STEP,limKey="";
 function render(){
 const q=$("find").value.trim().toLowerCase(),mx=+$("max").value>300?0:+$("max").value;
-const wh=$("where").value;
 const fv=view=="fav";
-let L=fv?R.filter(r=>favs.has(r.n)&&(r.n+" "+r.r).toLowerCase().includes(q)):R.filter(r=>(!wh||(wh=="it")==(r.c=="IT"))&&(r.n+" "+r.r).toLowerCase().includes(q)&&(!mx||!from||(secs(r)!=null&&secs(r)<=mx*60)));
+let L=fv?R.filter(r=>favs.has(r.n)&&(r.n+" "+r.r).toLowerCase().includes(q)):R.filter(r=>(r.n+" "+r.r).toLowerCase().includes(q)&&(!mx||!from||(secs(r)!=null&&secs(r)<=mx*60)));
 const key=sort=="dist"&&!from?"wx":sort,v=S[key].v,c=(a,b)=>a==null?(b==null?0:1):b==null?-1:a-b;
-const every=fv||$("all").checked||wh=="ex",tot=L.length;if(!every)L=L.filter(isOpen);const tp=key=="top"&&!fv;let gr=0;if(tp){const G=new Map(L.map(r=>[r,grade(r)]));gr=Math.min(9,...G.values());L=gr>2?[]:L.filter(r=>G.get(r)==gr)}const hid=tp?0:tot-L.length;
+const every=fv||$("all").checked,tot=L.length;if(!every)L=L.filter(isOpen);const tp=key=="top"&&!fv;let gr=0;if(tp){const G=new Map(L.map(r=>[r,grade(r)]));gr=Math.min(9,...G.values());L=gr>2?[]:L.filter(r=>G.get(r)==gr)}const hid=tp?0:tot-L.length;
 L.sort((a,b)=>c(v(a),v(b))||c(secs(a),secs(b))||a.n.localeCompare(b.n));
-const lk=[sort,view,day,q,mx,wh,$("all").checked,from&&from.n].join("|");if(lk!=limKey){limKey=lk;lim=STEP}
+const lk=[sort,view,day,q,mx,$("all").checked,from&&from.n].join("|");if(lk!=limKey){limKey=lk;lim=STEP}
 $("more").hidden=L.length<=lim;
 $("list").innerHTML=L.slice(0,lim).map(r=>{
 const j=judge(r,day),b=S[key].big(r),w=W(D(r,"weather_code")),f=[];
@@ -773,8 +771,8 @@ if(!from)m.push("Scrivi da dove parti o usa il GPS per vedere le più vicine."+(
 if(busy.wx)m.push("Scarico il meteo…");if(busy.rt)m.push("Calcolo i tempi in auto…");
 Object.values(errs).filter(Boolean).forEach(e=>{m.push(e);er=true});
 if(tp&&!busy.wx&&wxAt)m.push(!L.length?"Nessun posto con bel tempo e impianti aperti confermati "+dayName(day).toLowerCase()+": prova un altro giorno o più tempo in auto.":L.length+(L.length>1?" posti":" posto")+[" al top: impianti aperti, bel tempo e almeno 40 cm di neve fresca."," tra i migliori: bel tempo e 20-40 cm di neve fresca. Nessuno arriva a 40."," con bel tempo e impianti aperti, ma poca neve fresca: nessuno arriva a 20 cm."][gr]);
-if(!m.length)m.push(L.length?L.length+(fv?" preferiti da ":every?" località da ":" località da ")+from.n+(hid?" ("+hid+" nascoste, chiuse o all'estero)":"")+(wh=="ex"&&!fv?". All'estero non ho dati sugli impianti: verifica prima di partire":"")+". Meteo delle "+new Date(wxAt||Date.now()).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".":(hid?"Nessuna località così, ma "+hid+" sono chiuse o all'estero: metti la spunta per vederle.":"Nessuna località così. Allarga il tempo in auto o cambia ricerca."));
-$("msg").textContent=m.join(" ");$("range").hidden=$("where").hidden=$("all").parentNode.hidden=fv;$("msg").className=er?"err":""}
+if(!m.length)m.push(L.length?L.length+(fv?" preferiti da ":every?" località da ":" località da ")+from.n+(hid?" ("+hid+" chiuse nascoste)":"")+". Meteo delle "+new Date(wxAt||Date.now()).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".":(hid?"Nessuna località così, ma "+hid+" sono chiuse: metti la spunta per vederle.":"Nessuna località così. Allarga il tempo in auto o cambia ricerca."));
+$("msg").textContent=m.join(" ");$("range").hidden=$("all").parentNode.hidden=fv;$("msg").className=er?"err":""}
 const T=(r,z)=>Math.round(D(r,"temperature_2m_max")+(r.el-z)*.0065)||0;
 // stato della strada vicino agli impianti, stimato da neve, pioggia e minima alla quota più bassa
 function road(r,i){if(!r.w)return"";const d=r.w.daily,g=(k,n)=>d[k][PAST+i+n]||0,s=g("snowfall_sum",0),t=g("temperature_2m_min",0)+(r.el-r.lo_)*.0065;
@@ -811,7 +809,7 @@ let wxBusy=false,wxTry=0;
 function wxClean(){const c=store.get("wx6"),d=new Date().toDateString();if(c&&c.day==d&&Date.now()-c.at<18e5){R.forEach(r=>{if(!r.w&&c.m[r.n])r.w=c.m[r.n]});wxAt=c.at}}
 async function weather(){
 if(wxBusy)return;wxClean();
-const wh=$("where").value,need=R.filter(r=>!r.w&&(isOpen(r)||favs.has(r.n)||($("all").checked&&(!wh||(wh=="it")==(r.c=="IT")))||(wh=="ex"&&r.c!="IT")));
+const need=R.filter(r=>!r.w&&(isOpen(r)||favs.has(r.n)||$("all").checked));
 if(!need.length){errs.wx="";return render()}
 wxBusy=true;busy.wx=1;errs.wx="";render();let bad=0;
 for(let i=0;i<need.length;i+=60){const B=need.slice(i,i+60);let ok=false;
@@ -883,7 +881,6 @@ $("max").oninput=()=>{showMax();store.set("max",+$("max").value);render()};
 $("find").oninput=render;
 $("m15").onclick=()=>{const n=lim;lim+=STEP;render();const e=document.querySelectorAll("#list .top")[n];if(e)e.focus({preventScroll:true})};
 $("all").checked=!!store.get("all");$("all").onchange=()=>{store.set("all",$("all").checked);render();weather()};
-$("where").value=store.get("where")||"";$("where").onchange=()=>{store.set("where",$("where").value);render();weather()};
 chips();weather();routes();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wxAt&&!wxBusy&&Date.now()-wxAt>18e5){R.forEach(r=>r.w=null);wxAt=null;wxTry=0;weather()}});
 // neve e fuochi su tutta la pagina, dietro alle schede, e larghezza della testata per Babbo Natale e Befana
