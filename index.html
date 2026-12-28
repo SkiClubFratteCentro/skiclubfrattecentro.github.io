@@ -188,7 +188,7 @@ if(FESTA){document.documentElement.classList.add("feste",FESTA)}
 <p>Visite: contate con <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, senza cookie e senza nomi.</p>
 <p>Comuni e frazioni: nomi e abitanti ISTAT, posizioni <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati.</p>
 <p>Meteo e neve fresca: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati. La neve fresca è la neve naturale a terra stimata dal modello per la mattina del giorno scelto, contando nevicate, temperature e scioglimento. Non è misurata sulle piste.</p>
-<p><b>Condizioni top.</b> Dal più vicino a dove parti, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Mostra quelli con almeno 40 cm di neve fresca; se non ce ne sono, quelli con almeno 20 cm, poi gli altri.</p>
+<p><b>Condizioni top.</b> Dal più vicino a dove parti, senza limite di tempo in auto, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Mostra quelli con almeno 40 cm di neve fresca; se non ce ne sono, quelli con almeno 20 cm, poi gli altri.</p>
 <p><b>Colori.</b> Conta sempre il problema più grave.<br>Verde: impianti aperti, almeno 40 cm di neve fresca e tempo buono.<br>Giallo: impianti aperti ma meno di 40 cm di neve fresca (quindi probabile neve artificiale) o meno di metà delle piste aperte; oppure nebbia, nevicata da 2 cm, vento da 35 km/h.<br>Arancione: pioggia da 1 mm, nevicata da 10 cm o vento da 50 km/h.<br>Rosso: impianti chiusi, pioggia da 5 mm, nevicata da 20 cm, vento da 70 km/h o temporali.<br>Dove leggi "impianti da verificare" il colore dipende solo da neve fresca e meteo: controlla sul sito della località che sia aperta.</p>
 <p>Tempi in auto: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, dati © OpenStreetMap.</p>
 <p>Località, posizioni e siti: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, tramite OpenSkiMap e OpenSkiStats (licenza ODbL), con alcune aggiunte a mano.</p>
@@ -747,7 +747,7 @@ const grade=r=>{if(!sure(r)||!isOpen(r)||!r.w)return 9;const j=judge(r,day),d=de
 // elenco a gruppi di 15: riparte da capo quando cambiano ordine, giorno, partenza o filtri
 const STEP=15;let lim=STEP,limKey="";
 function render(){
-const q=$("find").value.trim().toLowerCase(),mx=+$("max").value>300?0:+$("max").value;
+const q=$("find").value.trim().toLowerCase(),top=sort=="top"&&view!="fav",mx=top||+$("max").value>300?0:+$("max").value; // condizioni top ignora il tempo in auto
 const fv=view=="fav";
 let L=fv?R.filter(r=>favs.has(r.n)&&(r.n+" "+r.r).toLowerCase().includes(q)):R.filter(r=>(r.n+" "+r.r).toLowerCase().includes(q)&&(!mx||!from||(secs(r)!=null&&secs(r)<=mx*60)));
 const key=sort=="dist"&&!from?"wx":sort,v=S[key].v,c=(a,b)=>a==null?(b==null?0:1):b==null?-1:a-b;
@@ -770,9 +770,9 @@ if(fv&&!favs.size)m.push("Non hai ancora preferiti: torna su Tutte e tocca il cu
 if(!from)m.push("Scrivi da dove parti o usa il GPS per vedere le più vicine."+(sort=="dist"?" Intanto le trovi dal meteo migliore.":""));
 if(busy.wx)m.push("Scarico il meteo…");if(busy.rt)m.push("Calcolo i tempi in auto…");
 Object.values(errs).filter(Boolean).forEach(e=>{m.push(e);er=true});
-if(tp&&!busy.wx&&wxAt)m.push(!L.length?"Nessun posto con bel tempo e impianti aperti confermati "+dayName(day).toLowerCase()+": prova un altro giorno o più tempo in auto.":L.length+(L.length>1?" posti":" posto")+[" al top: impianti aperti, bel tempo e almeno 40 cm di neve fresca."," tra i migliori: bel tempo e 20-40 cm di neve fresca. Nessuno arriva a 40."," con bel tempo e impianti aperti, ma poca neve fresca: nessuno arriva a 20 cm."][gr]);
-if(!m.length)m.push(L.length?L.length+(fv?" preferiti da ":every?" località da ":" località da ")+from.n+(hid?" ("+hid+" chiuse nascoste)":"")+". Meteo delle "+new Date(wxAt||Date.now()).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".":(hid?"Nessuna località così, ma "+hid+" sono chiuse: metti la spunta per vederle.":"Nessuna località così. Allarga il tempo in auto o cambia ricerca."));
-$("msg").textContent=m.join(" ");$("range").hidden=$("all").parentNode.hidden=fv;$("msg").className=er?"err":""}
+if(tp&&!busy.wx&&wxAt)m.push(!L.length?"Nessun posto con bel tempo e impianti aperti confermati "+dayName(day).toLowerCase()+": prova un altro giorno.":L.length+(L.length>1?" posti":" posto")+[" al top: impianti aperti, bel tempo e almeno 40 cm di neve fresca."," tra i migliori: bel tempo e 20-40 cm di neve fresca. Nessuno arriva a 40."," con bel tempo e impianti aperti, ma poca neve fresca: nessuno arriva a 20 cm."][gr]);
+if(!m.length)m.push(L.length?L.length+(fv?" preferiti da ":every?" località da ":" località da ")+from.n+(hid?" ("+hid+(hid>1?" chiuse nascoste)":" chiusa nascosta)"):"")+". Meteo delle "+new Date(wxAt||Date.now()).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".":(hid?"Nessuna località così, ma "+hid+" sono chiuse: metti la spunta per vederle.":"Nessuna località così. Allarga il tempo in auto o cambia ricerca."));
+$("msg").textContent=m.join(" ");$("range").hidden=$("all").parentNode.hidden=fv||tp;$("msg").className=er?"err":""}
 const T=(r,z)=>Math.round(D(r,"temperature_2m_max")+(r.el-z)*.0065)||0;
 // stato della strada vicino agli impianti, stimato da neve, pioggia e minima alla quota più bassa
 function road(r,i){if(!r.w)return"";const d=r.w.daily,g=(k,n)=>d[k][PAST+i+n]||0,s=g("snowfall_sum",0),t=g("temperature_2m_min",0)+(r.el-r.lo_)*.0065;
@@ -882,7 +882,7 @@ $("find").oninput=render;
 $("m15").onclick=()=>{const n=lim;lim+=STEP;render();const e=document.querySelectorAll("#list .top")[n];if(e)e.focus({preventScroll:true})};
 $("all").checked=!!store.get("all");$("all").onchange=()=>{store.set("all",$("all").checked);render();weather()};
 chips();weather();routes();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wxAt&&!wxBusy&&Date.now()-wxAt>18e5){R.forEach(r=>r.w=null);wxAt=null;wxTry=0;weather()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wxAt&&!wxBusy&&Date.now()-wxAt>18e5){R.forEach(r=>r.w=null);wxAt=null;wxTry=0;chips();loadLifts();weather()}});
 // neve e fuochi su tutta la pagina, dietro alle schede, e larghezza della testata per Babbo Natale e Befana
 const boom=(x,y,z,c,t)=>`<svg class="boom" viewBox="-50 -50 100 100" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:-${t}s">`+Array.from({length:14},(_,i)=>{const a=i*Math.PI/7,p=r=>(Math.cos(a)*r).toFixed(1)+" "+(Math.sin(a)*r).toFixed(1);return`<path stroke="${c[0]}" stroke-width="2.200" d="M${p(20)}L${p(40)}"/><path stroke="${c[1]}" stroke-width="4" d="M${p(46)}h.01M${p(12)}h.01"/>`}).join("")+"</svg>";
 if(FESTA){$("auguri").textContent={capodanno:"Buon 2027!",befana:"Arriva la Befana!"}[FESTA]||"Buone feste!";const h=document.querySelector("header"),w=()=>h.style.setProperty("--w",h.offsetWidth+"px");w();addEventListener("resize",w);
@@ -907,7 +907,8 @@ $("tour").onclose=()=>{store.set("tour",1);scrollTo(0,0)};
 $("help").onclick=tour;
 if(!store.get("tour"))tour();
 // sul sito online la lista degli impianti arriva da impianti.json, aggiornato ogni giorno
-if(location.protocol.startsWith("http"))fetch("impianti.json?"+Date.now()).then(x=>{if(!x.ok)throw 0;return x.json()}).then(j=>{if(j.data>=LIFT_DATE&&j.righe.length>5){setLifts(j.data,j.righe);R.forEach(r=>r.z=(j.strade||{})[r.n]||"");render();weather()}}).catch(()=>{});
+function loadLifts(){if(location.protocol.startsWith("http"))fetch("impianti.json?"+Date.now()).then(x=>{if(!x.ok)throw 0;return x.json()}).then(j=>{if(j.data>=LIFT_DATE&&j.righe.length>5){setLifts(j.data,j.righe);R.forEach(r=>r.z=(j.strade||{})[r.n]||"");render();weather()}}).catch(()=>{})}
+loadLifts();
 </script>
 <!-- contatore delle visite, anonimo e senza cookie -->
 <script data-goatcounter="https://skiclubfrattecentro.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
