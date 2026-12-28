@@ -189,7 +189,7 @@ if(FESTA){document.documentElement.classList.add("feste",FESTA)}
 <p>Preferiti: restano solo nel browser di chi li sceglie. Tra i preferiti vedi anche le località chiuse o lontane.</p>
 <p>Visite: contate con <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, senza cookie e senza nomi.</p>
 <p>Comuni e frazioni: nomi e abitanti ISTAT, posizioni <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati.</p>
-<p>Meteo e neve fresca: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati. La neve fresca è la neve naturale a terra stimata dal modello per la mattina del giorno scelto, contando nevicate, temperature e scioglimento. Non è misurata sulle piste.</p>
+<p>Meteo e neve fresca: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati. La neve fresca è la neve naturale a terra stimata dal modello per la mattina del giorno scelto, contando nevicate, temperature e scioglimento. Non è misurata sulle piste. I centimetri "a terra al mattino" sono quelli delle 6, prima di quello che cade durante il giorno: per questo può esserci scritto 0 cm anche se è prevista una nevicata, che trovi accanto come "in arrivo in giornata".</p>
 <p><b>Condizioni top.</b> Il timbro "Top" segna, in qualsiasi ordine, le località perfette nel giorno scelto: impianti aperti confermati, almeno 40 cm di neve fresca e bel tempo. Il pulsante le mette in fila. Dal più vicino a dove parti, senza limite di tempo in auto, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Mostra quelli con almeno 40 cm di neve fresca; se non ce ne sono, quelli con almeno 20 cm, poi gli altri.</p>
 <p><b>Colori.</b> Conta sempre il problema più grave.<br>Verde: impianti aperti, almeno 40 cm di neve fresca e tempo buono.<br>Giallo: impianti aperti ma meno di 40 cm di neve fresca (quindi probabile neve artificiale) o meno di metà delle piste aperte; oppure nebbia, nevicata da 2 cm, vento da 35 km/h.<br>Arancione: pioggia da 1 mm, nevicata da 10 cm o vento da 50 km/h.<br>Rosso: impianti chiusi, pioggia da 5 mm, nevicata da 20 cm, vento da 70 km/h o temporali.<br>Dove leggi "impianti da verificare" il colore dipende solo da neve fresca e meteo: controlla sul sito della località che sia aperta.</p>
 <p>Tempi in auto: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, dati © OpenStreetMap.</p>
@@ -719,11 +719,11 @@ if(s>=20)add(3,"nevicata molto forte");else if(s>=10)add(2,"nevicata forte");els
 if(v>=70)add(3,"vento molto forte");else if(v>=50)add(2,"vento forte");else if(v>=35)add(1,"ventoso");
 if(c==45||c==48)add(1,"nebbia o foschia");
 const top=()=>Math.max(0,...X.map(x=>x[0])),wl=top(),few=h!=null&&h<40,no=h!=null&&h<5;
-if(!sure(r)){if(few)X.push([1,no?"niente neve fresca, solo artificiale se c'è":"poca neve fresca"]);const u=top();
+if(!sure(r)){if(few)X.push([1,s>=2?"poca neve a terra prima della nevicata":no?"niente neve fresca, solo artificiale se c'è":"poca neve fresca"]);const u=top();
 return[u,(u?NAMES[u]+X.filter(x=>x[0]==u).map(x=>x[1]).join(", "):"🟢 Neve fresca e tempo buono")+" (impianti da verificare)",wl]}
 const k=r.k.p||r.k.l||[1,1],q=k[0]/k[1];
 if(!k[0])X.unshift([3,"impianti chiusi"]);
-else{if(few)X.unshift([1,no?"niente neve fresca, solo artificiale":"poca neve fresca, piste con neve artificiale"]);
+else{if(few)X.unshift([1,s>=2?"poca neve a terra prima della nevicata":no?"niente neve fresca, solo artificiale":"poca neve fresca, piste con neve artificiale"]);
 if(q<.5)X.push([1,r.k.p?"aperte "+k.join("/")+" piste":"aperti "+k.join("/")+" impianti"])}
 const l=top();
 return[l,NAMES[l]+X.filter(x=>x[0]==l).map(x=>x[1]).join(", "),wl]}
@@ -733,7 +733,7 @@ const S={
 top:{l:"⭐ Condizioni top",v:r=>secs(r)==null?null:grade(r)*1e6+secs(r),big:r=>S.dist.big(r)},
 dist:{l:"Distanza",v:secs,big:r=>secs(r)==null?["–",from?"n.d.":"scegli partenza"]:[(r.d&&r.d.est?"~":"")+hm(secs(r)),r.t?"traffico ora":r.d.est?"stima":"in auto"]},
 lift:{l:"Impianti aperti",v:r=>sure(r)&&!r.k.op?-(r.k.p||r.k.l)[0]:null,big:r=>sure(r)&&r.k.op?["Sì","aperti, numeri n.d."]:sure(r)&&r.k.cl?["No","impianti chiusi"]:sure(r)?[(r.k.p||r.k.l).join("/"),r.k.p?"piste aperte":r.k.z?"impianti nel comprensorio":"impianti aperti"]:["–","da verificare"]},
-depth:{l:"Neve a terra",v:r=>depth(r)==null?null:-depth(r),big:r=>depth(r)==null?["–","n.d."]:[nf(depth(r))+" cm",day?"fresca, stima":"fresca, ora"]},
+depth:{l:"Neve a terra",v:r=>depth(r)==null?null:-depth(r),big:r=>depth(r)==null?["–","n.d."]:[nf(depth(r))+" cm",day?"a terra al mattino":"a terra ora"]},
 fresh:{l:"Nevicate",v:r=>r.w?-fell(r,day,PAST+day):null,big:r=>r.w?[nf(fell(r,day,PAST+day))+" cm","caduti in 4 giorni"]:["–","n.d."]},
 wx:{l:"Meteo",v:r=>D(r,"weather_code")==null?null:judge(r,day)[2]*20+W(D(r,"weather_code"))[2]+Math.max(0,(D(r,"wind_speed_10m_max")||0)-30)/15,big:r=>{const w=W(D(r,"weather_code"));return[w[0],w[1]]}},
 cost:{l:"Prezzo giornaliero",v:r=>r.p,big:r=>r.p==null?["–","prezzo n.d."]:[eur(r.p),"prezzo giornaliero"+(r.pn?" "+r.pn:"")]}};
@@ -762,8 +762,8 @@ const j=judge(r,day),b=S[key].big(r),w=W(D(r,"weather_code")),f=[];
 if(key!="dist"&&key!="top"&&secs(r)!=null)f.push("🚗 "+hm(secs(r)));
 if((key=="dist"||key=="top")&&r.d)f.push(Math.round(r.d.m/1000)+" km");
 if(sure(r)){if(r.k.cl)f.push("🚠 impianti chiusi");else if(r.k.l)f.push("🚠 "+r.k.l.join("/")+" impianti"+(r.k.z?" nel comprensorio":""));if(r.k.p&&key!="lift")f.push("⛷️ "+r.k.p.join("/")+" piste")}
-if(key!="depth"&&depth(r)!=null)f.push("❄️ "+nf(depth(r))+" cm neve fresca");
-if(D(r,"snowfall_sum")>0)f.push("+"+nf(D(r,"snowfall_sum"))+" cm in giornata");
+if(key!="depth"&&depth(r)!=null)f.push("❄️ "+nf(depth(r))+" cm a terra "+(day?"al mattino":"ora"));
+if(D(r,"snowfall_sum")>0)f.push("🌨️ +"+nf(D(r,"snowfall_sum"))+" cm "+(day?"in arrivo in giornata":"in giornata"));
 if(r.w)f.push((key!="wx"?w[0]+" ":"")+Math.round(D(r,"temperature_2m_min"))+"° / "+Math.round(D(r,"temperature_2m_max"))+"°");
 if(key!="cost"&&r.p!=null)f.push("🎟️ "+eur(r.p)+" giornaliero"+(r.pn?" "+r.pn:""));
 return`<li class="l${j[0]}"><button class="top" data-n="${esc(r.n)}" aria-expanded="${open==r.n}"><span class="big">${b[0]}<small>${b[1]}</small></span><span><span class="name">${esc(r.n)}</span>${grade(r)==0?`<span class="stamp" role="img" aria-label="Giornata top" title="Giornata top">Top</span>`:""}<br><span class="reg">${esc(r.r)}<br>⛰️ ${r.lo_}–${r.hi} m</span><span class="facts">${f.map(x=>`<span>${x}</span>`).join("")}</span>${r.z||/^prob/.test(road(r,day))?`<span class="tag">🚧 ${esc(r.z||road(r,day))}</span>`:""}${j[1]?`<span class="why">${j[1]}</span>`:""}</span></button><button class="fav" data-f="${esc(r.n)}" aria-pressed="${favs.has(r.n)}" aria-label="${favs.has(r.n)?"Togli dai":"Aggiungi ai"} preferiti: ${esc(r.n)}">${HEART}</button>${open==r.n?det(r):""}</li>`}).join("");
