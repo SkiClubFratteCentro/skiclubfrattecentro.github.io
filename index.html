@@ -712,7 +712,10 @@ const depthAt=(r,i)=>{if(!r.w)return null;const x=i==0?r.w.current.snow_depth:r.
 const depth=r=>depthAt(r,day);
 const fell=(r,a,b)=>r.w?r.w.daily.snowfall_sum.slice(a,b+1).reduce((x,y)=>x+(y||0),0):null;
 // livelli: 0 si scia, 1 si può, 2 sconsigliato, 3 non si scia; il terzo valore conta solo il meteo
-function judge(r,i){
+// giornata di sole con un momento meno bello: si aggiunge al giudizio
+function judge(r,i){const j=verdict(r,i),m=r.w&&r.w.daily.mix&&r.w.daily.mix[PAST+i];
+if(m&&j[0]<2)j[1]=j[1].includes("tempo buono")?j[1].replace("tempo buono","bella giornata "+m):j[1]+(j[1].endsWith(")")?", ":". ")+(j[1].endsWith(")")?"bella giornata ":"Bella giornata ")+m;return j}
+function verdict(r,i){
 if(!r.w)return["","",0];const d=r.w.daily,g=k=>d[k][PAST+i]||0,c=g("weather_code"),s=g("snowfall_sum"),p=g("rain_sum"),v=g("wind_speed_10m_max"),h=depthAt(r,i),X=[],add=(l,t)=>X.push([l,t]);
 if(c>=95)add(3,"temporali");
 if(p>=5)add(3,"pioggia");else if(p>=1)add(2,"un po' di pioggia");
@@ -809,7 +812,7 @@ const wxURL=R=>"https://api.open-meteo.com/v1/forecast?latitude="+R.map(r=>r.la)
 // in elenco: tutte le italiane tranne quelle chiuse di sicuro
 const isOpen=r=>sure(r)?!!(r.k.op||(r.k.p||r.k.l)[0]>0):r.c=="IT";
 // il servizio dà il tempo peggiore delle 24 ore, notte compresa: se di giorno c'è sole per almeno metà delle ore di luce vale il sole; temporali, pioggia e nevicate forti restano
-const sky=d=>{d.weather_code=d.weather_code.map((c,i)=>{const q=d.sunshine_duration&&d.daylight_duration&&d.daylight_duration[i]?d.sunshine_duration[i]/d.daylight_duration[i]:0;return c==null||c<2||c>=95||q<.5||(d.rain_sum[i]||0)>=1||(d.snowfall_sum[i]||0)>=10?c:q>=.75?1:2});return d};
+const sky=d=>{d.mix=[];d.weather_code=d.weather_code.map((c,i)=>{const q=d.sunshine_duration&&d.daylight_duration&&d.daylight_duration[i]?d.sunshine_duration[i]/d.daylight_duration[i]:0;return c==null||c<2||c>=95||q<.5||(d.rain_sum[i]||0)>=1||(d.snowfall_sum[i]||0)>=10?c:(d.mix[i]=c>=71&&c<=77||c==85||c==86?"con leggera nevicata":c>50?"con qualche goccia di pioggia":c>=45?"con un po' di nebbia":"",q>=.75?1:2)});return d};
 let wxBusy=false,wxTry=0;
 function wxClean(){const c=store.get("wx7"),d=new Date().toDateString();if(c&&c.day==d&&Date.now()-c.at<18e5){R.forEach(r=>{if(!r.w&&c.m[r.n])r.w=c.m[r.n]});wxAt=c.at}}
 async function weather(){
