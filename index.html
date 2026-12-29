@@ -191,7 +191,7 @@ if(FESTA){document.documentElement.classList.add("feste",FESTA)}
 <p>Visite: contate con <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, senza cookie e senza nomi.</p>
 <p>Comuni e frazioni: nomi e abitanti ISTAT, posizioni <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati.</p>
 <p>Meteo e neve fresca: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati. La neve fresca è la neve naturale a terra stimata dal modello per la mattina del giorno scelto, contando nevicate, temperature e scioglimento. Non è misurata sulle piste. I centimetri "a terra al mattino" sono quelli delle 6, prima di quello che cade durante il giorno: per questo può esserci scritto 0 cm anche se è prevista una nevicata, che trovi accanto come "in arrivo in giornata". Se cade quasi tutta fuori dalle ore di sci trovi "di sera o di notte".</p><p><b>Bella giornata.</b> Il giudizio guarda solo le ore di sci, dalle 7:30 alle 17: quello che succede la sera e la notte non conta.</p>
-<p><b>Condizioni top.</b> Il timbro "Condizioni top" segna, in qualsiasi ordine, le località perfette nel giorno scelto: impianti aperti confermati, almeno 40 cm di neve fresca e bel tempo dalle 7:30 alle 17. Il pulsante le mette in fila. Dal più vicino a dove parti, senza limite di tempo in auto, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Mostra quelli con almeno 40 cm di neve fresca; se non ce ne sono, quelli con almeno 20 cm, poi gli altri.</p>
+<p><b>Condizioni top.</b> Il timbro "Condizioni top" segna, in qualsiasi ordine, le località perfette nel giorno scelto: impianti aperti confermati, almeno 40 cm di neve naturale a terra, almeno 10 cm caduti nei 3 giorni prima o nella notte, bel tempo e niente caldo dalle 7:30 alle 17. Il pulsante le mette in fila. Dal più vicino a dove parti, senza limite di tempo in auto, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Se nessun posto è al top mostra quelli con almeno 20 cm di neve naturale, poi gli altri.</p><p><b>Caldo.</b> Se a metà montagna sono previsti almeno 3 gradi tra le 8 e le 15 la neve si scioglie e diventa molle: la giornata non è più bella: perde il timbro e il giudizio dice da che ora. Da 8 gradi in su è sconsigliata.</p>
 <p><b>Colori.</b> Conta sempre il problema più grave.<br>Verde: impianti aperti, almeno 40 cm di neve fresca e tempo buono.<br>Giallo: impianti aperti ma meno di 40 cm di neve fresca (quindi probabile neve artificiale) o meno di metà delle piste aperte; oppure nebbia, nevicata da 2 cm, vento da 35 km/h.<br>Arancione: pioggia da 1 mm, nevicata da 10 cm o vento da 50 km/h.<br>Rosso: impianti chiusi, pioggia da 5 mm, nevicata da 20 cm, vento da 70 km/h o temporali.<br>Dove leggi "impianti da verificare" il colore dipende solo da neve fresca e meteo: controlla sul sito della località che sia aperta.</p>
 <p>Tempi in auto: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, dati © OpenStreetMap.</p>
 <p>Località, posizioni e siti: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, tramite OpenSkiMap e OpenSkiStats (licenza ODbL), con alcune aggiunte a mano.</p>
@@ -713,8 +713,8 @@ const depth=r=>depthAt(r,day);
 const fell=(r,a,b)=>r.w?r.w.daily.snowfall_sum.slice(a,b+1).reduce((x,y)=>x+(y||0),0):null;
 // livelli: 0 si scia, 1 si può, 2 sconsigliato, 3 non si scia; il terzo valore conta solo il meteo
 // giornata di sole con un momento meno bello: si aggiunge al giudizio
-function judge(r,i){const j=verdict(r,i);if(r.w&&r.w.daily.weather_code[PAST+i]==3)j[1]=j[1].replace("tempo buono","cielo coperto");const m=r.w&&r.w.daily.mix&&r.w.daily.mix[PAST+i];
-if(m&&j[0]<2)j[1]=j[1].includes("tempo buono")?j[1].replace("tempo buono","bella giornata "+m):j[1]+(j[1].endsWith(")")?", ":". ")+(j[1].endsWith(")")?"bella giornata ":"Bella giornata ")+m;return j}
+function judge(r,i){const j=verdict(r,i);if(r.w&&r.w.daily.weather_code[PAST+i]==3)j[1]=j[1].replace("tempo buono","cielo coperto");if(r.w&&recent(r,i)<FRESH)j[1]=j[1].replace("neve fresca e","neve naturale e").replace("Neve fresca e","Neve naturale e");const m=r.w&&r.w.daily.mix&&r.w.daily.mix[PAST+i];
+if(m&&j[0]<2&&r.w.daily.warm[PAST+i]==null)j[1]=j[1].includes("tempo buono")?j[1].replace("tempo buono","bella giornata "+m):j[1]+(j[1].endsWith(")")?", ":". ")+(j[1].endsWith(")")?"bella giornata ":"Bella giornata ")+m;return j}
 function verdict(r,i){
 if(!r.w)return["","",0];const d=r.w.daily,g=k=>d[k][PAST+i]||0,c=g("weather_code"),s=g("ski_snow"),p=g("rain_sum"),v=g("wind_speed_10m_max"),h=depthAt(r,i),X=[],add=(l,t)=>X.push([l,t]);
 if(c>=95)add(3,"temporali");
@@ -722,6 +722,7 @@ if(p>=5)add(3,"pioggia");else if(p>=1)add(2,"un po' di pioggia");
 if(s>=20)add(3,"nevicata molto forte");else if(s>=10)add(2,"nevicata forte");else if(s>=2&&c>2)add(1,"nevica");
 if(v>=70)add(3,"vento molto forte");else if(v>=50)add(2,"vento forte");else if(v>=35)add(1,"ventoso");
 if(c==45||c==48)add(1,"nebbia o foschia");
+const hot=d.warm[PAST+i];if(hot!=null){const big=d.peak[PAST+i]>=HOT;add(big?2:1,(big?"troppo caldo":"caldo")+", neve molle "+(hot<=SKI[0]?"già dal mattino":"dalle "+hot))}
 const top=()=>Math.max(0,...X.map(x=>x[0])),wl=top(),few=h!=null&&h<40,no=h!=null&&h<5;
 if(!sure(r)){if(few)X.push([1,s>=2?"poca neve a terra prima della nevicata":no?"niente neve fresca, solo artificiale se c'è":"poca neve fresca"]);const u=top();
 return[u,(u?NAMES[u]+X.filter(x=>x[0]==u).map(x=>x[1]).join(", "):"🟢 Neve fresca e tempo buono")+" (impianti da verificare)",wl]}
@@ -748,8 +749,10 @@ function tabs(){$("tabs").innerHTML=[["","Tutte"],["fav","Preferiti ("+favs.size
 function chips(){tabs();
 $("sorts").innerHTML=Object.keys(S).map(k=>`<button class="chip" data-s="${k}" aria-pressed="${k==sort}">${S[k].l}</button>`).join("");
 $("days").innerHTML=[0,1,2,3,4,5,6].map(i=>`<button class="chip" data-d="${i}" aria-pressed="${i==day}">${dayName(i)}</button>`).join("")}
-// condizioni top, solo con impianti aperti confermati e bel tempo: 0 almeno 40 cm di neve fresca, 1 almeno 20, 2 il resto; 9 non adatta
-const grade=r=>{if(!sure(r)||!isOpen(r)||!r.w)return 9;const j=judge(r,day),d=depth(r)||0;return j[2]>0||j[0]>1||D(r,"weather_code")>2?9:d>=40&&j[0]==0?0:d>=20?1:2};
+// condizioni top, solo con impianti aperti confermati e bel tempo: 0 almeno 40 cm a terra e 10 cm caduti da poco, 1 almeno 20 cm a terra, 2 il resto; 9 non adatta, anche per il caldo
+// nuova: caduta nei 3 giorni prima e nella notte fino alle 7
+const FRESH=10,recent=(r,i)=>r.w?fell(r,PAST+i-3,PAST+i-1)+(r.w.daily.night[PAST+i]||0):0;
+const grade=r=>{if(!sure(r)||!isOpen(r)||!r.w)return 9;const j=judge(r,day),d=depth(r)||0;return j[2]>0||j[0]>1||D(r,"weather_code")>2?9:d>=40&&j[0]==0&&recent(r,day)>=FRESH?0:d>=20?1:2};
 // elenco a gruppi di 15: riparte da capo quando cambiano ordine, giorno, partenza o filtri
 const STEP=15;let lim=STEP,limKey="";
 function render(){
@@ -776,7 +779,7 @@ if(fv&&!favs.size)m.push("Non hai ancora preferiti: torna su Tutte e tocca il cu
 if(!from)m.push("Scrivi da dove parti o usa il GPS per vedere le più vicine."+(sort=="dist"?" Intanto le trovi dal meteo migliore.":""));
 if(busy.wx)m.push("Scarico il meteo…");if(busy.rt)m.push("Calcolo i tempi in auto…");
 Object.values(errs).filter(Boolean).forEach(e=>{m.push(e);er=true});
-if(tp&&!busy.wx&&wxAt)m.push(!L.length?"Nessun posto con bel tempo e impianti aperti confermati "+dayName(day).toLowerCase()+": prova un altro giorno.":L.length+(L.length>1?" posti":" posto")+[" al top: impianti aperti, bel tempo e almeno 40 cm di neve fresca."," tra i migliori: bel tempo e 20-40 cm di neve fresca. Nessuno arriva a 40."," con bel tempo e impianti aperti, ma poca neve fresca: nessuno arriva a 20 cm."][gr]);
+if(tp&&!busy.wx&&wxAt)m.push(!L.length?"Nessun posto con bel tempo e impianti aperti confermati "+dayName(day).toLowerCase()+": prova un altro giorno.":L.length+(L.length>1?" posti":" posto")+[" al top: impianti aperti, bel tempo, almeno 40 cm di neve a terra e 10 cm caduti da poco."," tra i migliori: bel tempo e almeno 20 cm di neve naturale. Nessuno è al top, perché manca neve caduta da poco o ce n'è poca a terra."," con bel tempo e impianti aperti, ma meno di 20 cm di neve naturale."][gr]);
 if(!m.length)m.push(L.length?L.length+(fv?" preferiti da ":every?" località da ":" località da ")+from.n+(hid?" ("+hid+(hid>1?" chiuse nascoste)":" chiusa nascosta)"):"")+". Meteo delle "+new Date(wxAt||Date.now()).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".":(hid?"Nessuna località così, ma "+hid+" sono chiuse: metti la spunta per vederle.":"Nessuna località così. Allarga il tempo in auto o cambia ricerca."));
 $("msg").textContent=m.join(" ");$("range").hidden=$("all").parentNode.hidden=fv||tp;$("msg").className=er?"err":""}
 const T=(r,z)=>Math.round(D(r,"temperature_2m_max")+(r.el-z)*.0065)||0;
@@ -807,22 +810,27 @@ info:svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600v.1"/>'),
 cam:svg('<rect x="2.500" y="6" width="13" height="12" rx="2.500"/><path d="m15.500 10.500 6-3.500v10l-6-3.500"/>'),
 snow:svg('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.800 4.600 12 6.800l2.200-2.200M9.800 19.400 12 17.200l2.200 2.200"/>')};
 async function J(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
-const wxURL=R=>"https://api.open-meteo.com/v1/forecast?latitude="+R.map(r=>r.la)+"&longitude="+R.map(r=>r.lo)+"&elevation="+R.map(r=>r.el)+"&current=snow_depth&hourly=snow_depth,weather_code,sunshine_duration,snowfall,rain,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,snowfall_sum&timezone=Europe%2FRome&forecast_days=7&past_days="+PAST;
+const wxURL=R=>"https://api.open-meteo.com/v1/forecast?latitude="+R.map(r=>r.la)+"&longitude="+R.map(r=>r.lo)+"&elevation="+R.map(r=>r.el)+"&current=snow_depth&hourly=snow_depth,weather_code,sunshine_duration,snowfall,rain,wind_speed_10m,temperature_2m&daily=snowfall_sum&timezone=Europe%2FRome&forecast_days=7&past_days="+PAST;
 // scarica il meteo solo delle località che servono, riprova se un blocco fallisce e tiene quello che è arrivato
 // in elenco: tutte le italiane tranne quelle chiuse di sicuro
 const isOpen=r=>sure(r)?!!(r.k.op||(r.k.p||r.k.l)[0]>0):r.c=="IT";
 // conta solo la giornata di sci, dalle 7:30 alle 17: quello che succede la sera e la notte non cambia il giudizio.
 // neve, pioggia e sole di ogni ora valgono per l'ora appena finita, quindi il valore delle 8 copre già le 7:30
-const SKI=[8,17];
-function ski(w){const d=w.daily,H=w.hourly,at={},n={mix:[],code:[],snow:[],rain:[],wind:[],dep:[]};H.time.forEach((t,i)=>at[t]=i);
-d.time.forEach((t,i)=>{const v=(k,a)=>{const o=[];for(let h=a;h<=SKI[1];h++){const x=at[t+"T"+String(h).padStart(2,"0")+":00"];if(x!=null&&H[k][x]!=null)o.push(H[k][x])}return o},sum=k=>v(k,SKI[0]).reduce((x,y)=>x+y,0);
+const SKI=[8,17],WARM=3,HOT=8;
+function ski(w){const d=w.daily,H=w.hourly,at={},n={max:[],min:[],warm:[],peak:[],night:[],mix:[],code:[],snow:[],rain:[],wind:[],dep:[]};H.time.forEach((t,i)=>at[t]=i);
+d.time.forEach((t,i)=>{const v=(k,a)=>{const o=[];for(let h=a;h<=SKI[1];h++){const x=at[t+"T"+String(h).padStart(2,"0")+":00"];if(x!=null&&H[k][x]!=null)o.push(H[k][x])}return o},day24=H.time.map((x,j)=>x.startsWith(t)?H.temperature_2m[j]:null).filter(x=>x!=null),sum=k=>v(k,SKI[0]).reduce((x,y)=>x+y,0);
 const C=v("weather_code",SKI[0]),c=C.length?Math.max(...C):null,s=sum("snowfall"),p=sum("rain"),sun=sum("sunshine_duration")/3600,six=at[t+"T06:00"];
+n.max[i]=day24.length?Math.max(...day24):null;n.min[i]=day24.length?Math.min(...day24):null;
+// prima ora di sci, fino alle 15, in cui a metà montagna ci sono almeno 3 gradi: da lì la neve si scioglie
+const hot=v("temperature_2m",SKI[0]).slice(0,15-SKI[0]+1).findIndex(x=>x>=WARM);n.warm[i]=hot<0?null:SKI[0]+hot;
+n.peak[i]=Math.max(-99,...v("temperature_2m",SKI[0]));
+n.night[i]=[0,1,2,3,4,5,6,7].reduce((a,q)=>{const x=at[t+"T0"+q+":00"];return a+(x!=null&&H.snowfall[x]||0)},0);
 n.snow[i]=s;n.rain[i]=p;n.wind[i]=Math.max(0,...v("wind_speed_10m",SKI[0]));n.dep[i]=six==null?null:H.snow_depth[six];n.mix[i]="";n.code[i]=c;
 // con almeno 4 ore di sole è una bella giornata, anche se c'è un momento meno bello; temporali, pioggia e nevicate forti restano
 if(c>1&&c<95&&sun>=4&&p<1&&s<10){n.code[i]=sun>=6?1:2;n.mix[i]=c>=71&&c<=77||c==85||c==86?"con leggera nevicata":c>50?"con qualche goccia di pioggia":c>=45?"con un po' di nebbia":""}});
-return{current:w.current,dep:n.dep,daily:{...d,mix:n.mix,weather_code:n.code,ski_snow:n.snow,rain_sum:n.rain,wind_speed_10m_max:n.wind}}}
+return{current:w.current,dep:n.dep,daily:{...d,temperature_2m_max:n.max,temperature_2m_min:n.min,warm:n.warm,peak:n.peak,night:n.night,mix:n.mix,weather_code:n.code,ski_snow:n.snow,rain_sum:n.rain,wind_speed_10m_max:n.wind}}}
 let wxBusy=false,wxTry=0;
-function wxClean(){const c=store.get("wx8"),d=new Date().toDateString();if(c&&c.day==d&&Date.now()-c.at<18e5){R.forEach(r=>{if(!r.w&&c.m[r.n])r.w=c.m[r.n]});wxAt=c.at}}
+function wxClean(){const c=store.get("wx9"),d=new Date().toDateString();if(c&&c.day==d&&Date.now()-c.at<18e5){R.forEach(r=>{if(!r.w&&c.m[r.n])r.w=c.m[r.n]});wxAt=c.at}}
 async function weather(){
 if(wxBusy)return;wxClean();
 const need=R.filter(r=>!r.w&&(isOpen(r)||favs.has(r.n)||$("all").checked));
@@ -831,7 +839,7 @@ wxBusy=true;busy.wx=1;errs.wx="";render();let bad=0;
 for(let i=0;i<need.length;i+=60){const B=need.slice(i,i+60);let ok=false;
 for(let t=0;t<3&&!ok;t++){try{let w=await J(wxURL(B));if(!Array.isArray(w))w=[w];B.forEach((r,k)=>r.w=ski(w[k]));ok=true}catch(e){if(t<2)await new Promise(z=>setTimeout(z,1500*(t+1)))}}
 if(ok){if(!wxAt)wxAt=Date.now();render()}else bad+=B.length}
-const m={};R.forEach(r=>{if(r.w)m[r.n]=r.w});if(wxAt)store.set("wx8",{at:wxAt,day:new Date().toDateString(),m});
+const m={};R.forEach(r=>{if(r.w)m[r.n]=r.w});if(wxAt)store.set("wx9",{at:wxAt,day:new Date().toDateString(),m});
 wxBusy=false;busy.wx=0;
 if(bad){errs.wx="Il meteo di "+bad+" località non si è caricato."+(wxTry<3?" Riprovo tra poco.":" Ricarica la pagina tra qualche minuto.");if(wxTry++<3)setTimeout(weather,20000)}
 render()}
