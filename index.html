@@ -191,7 +191,7 @@ if(FESTA){document.documentElement.classList.add("feste",FESTA)}
 <p>Visite: contate con <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, senza cookie e senza nomi.</p>
 <p>Comuni e frazioni: nomi e abitanti ISTAT, posizioni <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati.</p>
 <p>Meteo e neve fresca: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>, rielaborati. La neve fresca è la neve naturale a terra stimata dal modello per la mattina del giorno scelto, contando nevicate, temperature e scioglimento. Non è misurata sulle piste. I centimetri "a terra al mattino" sono quelli delle 6, prima di quello che cade durante il giorno: per questo può esserci scritto 0 cm anche se è prevista una nevicata, che trovi accanto come "in arrivo in giornata". Se cade quasi tutta fuori dalle ore di sci trovi "di sera o di notte".</p><p><b>Bella giornata.</b> Il giudizio guarda solo le ore di sci, dalle 7:30 alle 17: quello che succede la sera e la notte non conta.</p>
-<p><b>Condizioni top.</b> Il timbro "Condizioni top" segna, in qualsiasi ordine, le località perfette nel giorno scelto: impianti aperti confermati, almeno 40 cm di neve naturale a terra, almeno 10 cm caduti nei 3 giorni prima o nella notte, bel tempo e niente caldo dalle 7:30 alle 17. Il pulsante le mette in fila. Dal più vicino a dove parti, senza limite di tempo in auto, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Se nessun posto è al top mostra quelli con almeno 20 cm di neve naturale, poi gli altri.</p><p><b>Caldo.</b> Se a metà montagna sono previsti almeno 3 gradi tra le 8 e le 15 la neve si scioglie e diventa molle: la giornata non è più bella: perde il timbro e il giudizio dice da che ora. Da 8 gradi in su è sconsigliata.</p>
+<p><b>Condizioni top.</b> Il timbro "Condizioni top" segna, in qualsiasi ordine, le località perfette nel giorno scelto: impianti aperti confermati, almeno 40 cm di neve naturale a terra, almeno 10 cm caduti nei 3 giorni prima o nella notte, bel tempo e niente caldo dalle 7:30 alle 17. Il pulsante le mette in fila. Dal più vicino a dove parti, senza limite di tempo in auto, solo posti con impianti aperti confermati, sereno o poco nuvoloso e niente vento forte. Se nessun posto è al top mostra quelli con almeno 20 cm di neve naturale, poi gli altri.</p><p><b>Caldo.</b> Se a metà montagna sono previsti almeno 5 gradi tra le 8 e le 15 la neve di solito diventa molle: la giornata perde il timbro e il giudizio dice da che ora. Da 10 gradi in su è sconsigliata. Sono soglie indicative: contano anche sole, umidità, vento ed esposizione della pista.</p>
 <p><b>Colori.</b> Conta sempre il problema più grave.<br>Verde: impianti aperti, almeno 40 cm di neve fresca e tempo buono.<br>Giallo: impianti aperti ma meno di 40 cm di neve fresca (quindi probabile neve artificiale) o meno di metà delle piste aperte; oppure nebbia, nevicata da 2 cm, vento da 35 km/h.<br>Arancione: pioggia da 1 mm, nevicata da 10 cm o vento da 50 km/h.<br>Rosso: impianti chiusi, pioggia da 5 mm, nevicata da 20 cm, vento da 70 km/h o temporali.<br>Dove leggi "impianti da verificare" il colore dipende solo da neve fresca e meteo: controlla sul sito della località che sia aperta.</p>
 <p>Tempi in auto: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, dati © OpenStreetMap.</p>
 <p>Località, posizioni e siti: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, tramite OpenSkiMap e OpenSkiStats (licenza ODbL), con alcune aggiunte a mano.</p>
@@ -698,8 +698,9 @@ const $=i=>document.getElementById(i);
 const store={get(k){try{return JSON.parse(localStorage.getItem("sci_"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("sci_"+k,JSON.stringify(v))}catch(e){}}};
 // dal vecchio indirizzo arrivano preferiti e scelte salvate: si tengono solo se qui non c'è ancora nulla
 if(location.hash.startsWith("#dati=")){try{const o=JSON.parse(decodeURIComponent(location.hash.slice(6)));if(!Array.isArray(o.favs))delete o.favs;for(const k of["favs","view","max","all","tour"])if(o[k]!=null&&store.get(k)==null)store.set(k,o[k])}catch(e){}history.replaceState(null,"",location.pathname+location.search)}
-// la partenza è sempre vuota all'apertura
-let from=null,day=0,sort="dist",open=null,wxAt=null,errs={},busy={},tq=0;
+// la partenza usata l'ultima volta resta solo nel browser
+const lastFrom=store.get("from");
+let from=lastFrom&&typeof lastFrom.n=="string"&&Number.isFinite(lastFrom.la)&&Number.isFinite(lastFrom.lo)?{n:lastFrom.n,la:lastFrom.la,lo:lastFrom.lo}:null,day=0,sort="dist",open=null,wxAt=null,errs={},busy={},tq=0;
 const PAST=3;
 const W=c=>c==null?["–","n.d.",9]:c==0?["☀️","Sereno",0]:c==1?["🌤️","Quasi sereno",1]:c==2?["⛅","Poco nuvoloso",2]:c==3?["☁️","Coperto",3]:c<50?["🌫️","Nebbia",5]:(c>=71&&c<=77)||c==85||c==86?["🌨️","Neve",4]:c>=95?["⛈️","Temporale",8]:["🌧️","Pioggia",7];
 const nf=x=>x.toLocaleString("it-IT",{maximumFractionDigits:x<10?1:0});
@@ -816,12 +817,12 @@ const wxURL=R=>"https://api.open-meteo.com/v1/forecast?latitude="+R.map(r=>r.la)
 const isOpen=r=>sure(r)?!!(r.k.op||(r.k.p||r.k.l)[0]>0):r.c=="IT";
 // conta solo la giornata di sci, dalle 7:30 alle 17: quello che succede la sera e la notte non cambia il giudizio.
 // neve, pioggia e sole di ogni ora valgono per l'ora appena finita, quindi il valore delle 8 copre già le 7:30
-const SKI=[8,17],WARM=3,HOT=8;
+const SKI=[8,17],WARM=5,HOT=10;
 function ski(w){const d=w.daily,H=w.hourly,at={},n={max:[],min:[],warm:[],peak:[],night:[],mix:[],code:[],snow:[],rain:[],wind:[],dep:[]};H.time.forEach((t,i)=>at[t]=i);
 d.time.forEach((t,i)=>{const v=(k,a)=>{const o=[];for(let h=a;h<=SKI[1];h++){const x=at[t+"T"+String(h).padStart(2,"0")+":00"];if(x!=null&&H[k][x]!=null)o.push(H[k][x])}return o},day24=H.time.map((x,j)=>x.startsWith(t)?H.temperature_2m[j]:null).filter(x=>x!=null),sum=k=>v(k,SKI[0]).reduce((x,y)=>x+y,0);
 const C=v("weather_code",SKI[0]),c=C.length?Math.max(...C):null,s=sum("snowfall"),p=sum("rain"),sun=sum("sunshine_duration")/3600,six=at[t+"T06:00"];
 n.max[i]=day24.length?Math.max(...day24):null;n.min[i]=day24.length?Math.min(...day24):null;
-// prima ora di sci, fino alle 15, in cui a metà montagna ci sono almeno 3 gradi: da lì la neve si scioglie
+// prima ora di sci, fino alle 15, in cui a metà montagna ci sono almeno 5 gradi: da lì la neve di solito diventa molle
 const hot=v("temperature_2m",SKI[0]).slice(0,15-SKI[0]+1).findIndex(x=>x>=WARM);n.warm[i]=hot<0?null:SKI[0]+hot;
 n.peak[i]=Math.max(-99,...v("temperature_2m",SKI[0]));
 n.night[i]=[0,1,2,3,4,5,6,7].reduce((a,q)=>{const x=at[t+"T0"+q+":00"];return a+(x!=null&&H.snowfall[x]||0)},0);
@@ -857,7 +858,7 @@ if(miss)errs.rt="Alcuni tempi in auto sono stimati: il servizio strade non rispo
 if(id!=tq)return;
 R.forEach((r,i)=>r.d=ds[i]);busy.rt=0;render();
 }
-function setFrom(p){from=p;$("q").value=p.n;$("sugg").innerHTML="";errs.gps=errs.geo="";routes()}
+function setFrom(p){from=p;store.set("from",p);$("q").value=p.n;$("sugg").innerHTML="";errs.gps=errs.geo="";routes()}
 // suggerimenti: elenco di comuni e frazioni in luoghi.json, più la ricerca online per l'estero e i posti piccoli
 const PR={"Torino":"TO","Vercelli":"VC","Novara":"NO","Cuneo":"CN","Asti":"AT","Alessandria":"AL","Biella":"BI","Verbano-Cusio-Ossola":"VB","Valle d'Aosta/Vallée d'Aoste":"AO","Varese":"VA","Como":"CO","Sondrio":"SO","Milano":"MI","Bergamo":"BG","Brescia":"BS","Pavia":"PV","Cremona":"CR","Mantova":"MN","Lecco":"LC","Lodi":"LO","Monza e della Brianza":"MB","Bolzano/Bozen":"BZ","Trento":"TN","Verona":"VR","Vicenza":"VI","Belluno":"BL","Treviso":"TV","Venezia":"VE","Padova":"PD","Rovigo":"RO","Udine":"UD","Gorizia":"GO","Trieste":"TS","Pordenone":"PN","Imperia":"IM","Savona":"SV","Genova":"GE","La Spezia":"SP","Piacenza":"PC","Parma":"PR","Reggio nell'Emilia":"RE","Modena":"MO","Bologna":"BO","Ferrara":"FE","Ravenna":"RA","Forlì-Cesena":"FC","Rimini":"RN","Massa-Carrara":"MS","Lucca":"LU","Pistoia":"PT","Firenze":"FI","Livorno":"LI","Pisa":"PI","Arezzo":"AR","Siena":"SI","Grosseto":"GR","Prato":"PO","Perugia":"PG","Terni":"TR","Pesaro e Urbino":"PU","Ancona":"AN","Macerata":"MC","Ascoli Piceno":"AP","Fermo":"FM","Viterbo":"VT","Rieti":"RI","Roma":"RM","Latina":"LT","Frosinone":"FR","L'Aquila":"AQ","Teramo":"TE","Pescara":"PE","Chieti":"CH","Campobasso":"CB","Isernia":"IS","Caserta":"CE","Benevento":"BN","Napoli":"NA","Avellino":"AV","Salerno":"SA","Foggia":"FG","Bari":"BA","Taranto":"TA","Brindisi":"BR","Lecce":"LE","Barletta-Andria-Trani":"BT","Potenza":"PZ","Matera":"MT","Cosenza":"CS","Catanzaro":"CZ","Reggio Calabria":"RC","Crotone":"KR","Vibo Valentia":"VV","Trapani":"TP","Palermo":"PA","Messina":"ME","Agrigento":"AG","Caltanissetta":"CL","Enna":"EN","Catania":"CT","Ragusa":"RG","Siracusa":"SR","Sassari":"SS","Nuoro":"NU","Cagliari":"CA","Oristano":"OR","Sud Sardegna":"SU"};
 let found=[],places=null,sel=-1,tm,asked=0;
@@ -886,7 +887,9 @@ return b?b.n+(b.c&&norm(b.c)!=b.k?", "+b.c:"")+(b.s?" ("+b.s+")":""):"La tua pos
 function pick(i){const x=found[i];if(!x)return;asked++;clearTimeout(tm);found=[];sel=-1;setFrom({n:x.n,la:x.la,lo:x.lo});suggest();$("q").blur()}
 $("q").oninput=geo;
 $("q").onfocus=()=>{loadPlaces();$("q").select()};
-$("q").onblur=()=>setTimeout(()=>{if(document.activeElement&&$("sugg").contains(document.activeElement))return;asked++;found=[];suggest();if(from)$("q").value=from.n},200);
+$("q").onblur=()=>setTimeout(()=>{if(document.activeElement&&$("sugg").contains(document.activeElement))return;asked++;found=[];suggest();
+// campo svuotato: la partenza si dimentica
+if(from&&!$("q").value.trim()){from=null;tq++;store.set("from",null);R.forEach(r=>r.d=r.t=null);busy.rt=0;errs.rt="";render()}else if(from)$("q").value=from.n},200);
 $("q").onkeydown=e=>{if(!found.length)return;if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();sel=(sel+(e.key=="ArrowDown"?1:found.length))%found.length;if(sel<0)sel=found.length-1;suggest()}else if(e.key=="Escape"){found=[];suggest()}};
 $("f").onsubmit=async e=>{e.preventDefault();if(!found.length)await geo();pick(sel>=0?sel:0)};
 $("sugg").onmousedown=e=>e.preventDefault();
@@ -905,6 +908,7 @@ $("max").oninput=()=>{showMax();store.set("max",+$("max").value);render()};
 $("find").oninput=render;
 $("m15").onclick=()=>{const n=lim;lim+=STEP;render();const e=document.querySelectorAll("#list .top")[n];if(e)e.focus({preventScroll:true})};
 $("all").checked=!!store.get("all");$("all").onchange=()=>{store.set("all",$("all").checked);render();weather()};
+if(from)$("q").value=from.n;
 chips();weather();routes();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wxAt&&!wxBusy&&Date.now()-wxAt>18e5){R.forEach(r=>r.w=null);wxAt=null;wxTry=0;chips();loadLifts();weather()}});
 // neve e fuochi su tutta la pagina, dietro alle schede, e larghezza della testata per Babbo Natale e Befana
@@ -912,7 +916,7 @@ const boom=(x,y,z,c,t)=>`<svg class="boom" viewBox="-50 -50 100 100" style="left
 if(FESTA){$("auguri").textContent={capodanno:"Buon 2027!",befana:"Arriva la Befana!"}[FESTA]||"Buone feste!";const h=document.querySelector("header"),w=()=>h.style.setProperty("--w",h.offsetWidth+"px");w();addEventListener("resize",w);
 document.body.insertAdjacentHTML("afterbegin",'<div id="snow" aria-hidden="true">'+Array.from({length:42},(_,i)=>{const z=3+i*7%5;return`<i style="left:${(i*37+5)%100}%;width:${z}px;height:${z}px;opacity:${.4+i%4*.15};animation-duration:${8+i*5%9}s;animation-delay:-${i*1.9%17}s"></i>`}).join("")+(FESTA=="capodanno"?[[78,13,150,["#ffd24a","#fff3c4"],0],[22,20,120,["#ff6b6b","#ffd24a"],1.5],[55,9,100,["#6cc4ff","#fff"],2.9],[88,42,130,["#7fe0a0","#fff"],.8],[10,55,140,["#ffd24a","#ff8a5c"],2.2],[60,66,150,["#e59bff","#fff"],3.7],[30,86,120,["#6cc4ff","#ffd24a"],.4]].map(x=>boom(...x)).join(""):"")+"</div>")}
 // guida rapida: compare da sola solo la prima volta, poi dal pulsante ? in alto
-const TOUR=[["#f","Scegli da dove parti","Scrivi il tuo paese oppure tocca Usa GPS: lo trova da solo."],
+const TOUR=[["#f","Scegli da dove parti","Scrivi il tuo paese oppure tocca Usa GPS: lo trova da solo. La prossima volta se lo ricorda."],
 ["#sorts","Scegli come ordinare","Condizioni top ti mostra i posti più belli vicino a te: aperti, col sole e più neve fresca. Oppure ordina per distanza, neve, meteo o prezzo."],
 ["#range","Scegli quanto guidare","Sposta il cursore: restano solo le località entro quel tempo in auto."],
 ["#list>li","Tocca una località","Si apre con meteo dei prossimi giorni, prezzi dei biglietti, mappa e webcam. Col cuore la salvi nei preferiti."]];
